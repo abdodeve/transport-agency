@@ -1,0 +1,218 @@
+{
+  ".github/workflows/ci.yml": {
+    "mtime": 1793876219.2873626,
+    "seen": 1793876481.7526057,
+    "ast_hash": "cfe2e7c4aa8fa6feb8ac295b74fc4261",
+    "semantic_hash": ""
+  },
+  "backend/alembic/env.py": {
+    "mtime": 1793876236.9446208,
+    "seen": 1793876481.7526126,
+    "ast_hash": "6eadcd66fb8e01f738a619ae5544dbe0",
+    "semantic_hash": ""
+  },
+  "backend/alembic/versions/0001_baseline.py": {
+    "mtime": 1793876204.4690783,
+    "seen": 1793876481.752615,
+    "ast_hash": "c0ae24d1fc8bdfe66dfaf0fdd9fe7b49",
+    "semantic_hash": ""
+  },
+  "backend/app/__init__.py": {
+    "mtime": 1793876174.059547,
+    "seen": 1793876481.752616,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "backend/app/config.py": {
+    "mtime": 1793876174.8431451,
+    "seen": 1793876481.752617,
+    "ast_hash": "4b408d7e7a21120889ad28cc42af8ec9",
+    "semantic_hash": ""
+  },
+  "backend/app/db.py": {
+    "mtime": 1793876175.6241446,
+    "seen": 1793876481.7526174,
+    "ast_hash": "fbc76ad2d5121191f6d2b8509710d061",
+    "semantic_hash": ""
+  },
+  "backend/app/main.py": {
+    "mtime": 1793876176.4042912,
+    "seen": 1793876481.7526183,
+    "ast_hash": "6231b6892589dd2822ccf2e2deee6c05",
+    "semantic_hash": ""
+  },
+  "backend/pyproject.toml": {
+    "mtime": 1793876231.9547343,
+    "seen": 1793876481.7526193,
+    "ast_hash": "239c47df1a1bc1fba81d3634b420cff9",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_health.py": {
+    "mtime": 1793876106.3444178,
+    "seen": 1793876481.75262,
+    "ast_hash": "cea703e011a470e5cd207b1f2154ca73",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1793876217.720193,
+    "seen": 1793876481.7526207,
+    "ast_hash": "7238c57c4a721893ad1e068ebd02f269",
+    "semantic_hash": ""
+  },
+  ".claude/skills/transport-issue/SKILL.md": {
+    "mtime": 1793874826.300078,
+    "seen": 1793876481.7526217,
+    "ast_hash": "b43f6b71aeda6c5095c883a80a850e0c",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1793875873.5713828,
+    "seen": 1793876481.7526224,
+    "ast_hash": "906b111a99d13bf919c79ce5128354f2",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1793875402.9469151,
+    "seen": 1793876481.752623,
+    "ast_hash": "5de581b5ffe98c104c1f45e9668bb65b",
+    "semantic_hash": ""
+  },
+  "backend/CLAUDE.md": {
+    "mtime": 1793875402.6610816,
+    "seen": 1793876481.7526238,
+    "ast_hash": "28b2adf7182e98658f4710e01d5b0457",
+    "semantic_hash": ""
+  },
+  "docs/issues/01-backend-skeleton.md": {
+    "mtime": 1793876093.6231637,
+    "seen": 1793876481.7526248,
+    "ast_hash": "82b3b37d0443f67a615d42c1391a7737",
+    "semantic_hash": ""
+  },
+  "docs/issues/02-mobile-skeleton.md": {
+    "mtime": 1793874574.4556935,
+    "seen": 1793876481.7526255,
+    "ast_hash": "ce691090776fcd06b58f31c566cdd0ff",
+    "semantic_hash": ""
+  },
+  "docs/issues/03-spike-google-login.md": {
+    "mtime": 1793874574.4976718,
+    "seen": 1793876481.752626,
+    "ast_hash": "83fcaa0a97f50879f7daad1655e066a5",
+    "semantic_hash": ""
+  },
+  "docs/issues/04-data-model.md": {
+    "mtime": 1793874574.6375055,
+    "seen": 1793876481.7526264,
+    "ast_hash": "7b245bfa851ff771f038ccc420b1153b",
+    "semantic_hash": ""
+  },
+  "docs/issues/05-phone-normalisation.md": {
+    "mtime": 1793874574.6736398,
+    "seen": 1793876481.7526271,
+    "ast_hash": "f566bc496e0373040fe5600f16dfdaea",
+    "semantic_hash": ""
+  },
+  "docs/issues/06-auth-api.md": {
+    "mtime": 1793874574.8130822,
+    "seen": 1793876481.7526283,
+    "ast_hash": "2b6d2db69e03c19a5ee7278ee3bf0f64",
+    "semantic_hash": ""
+  },
+  "docs/issues/07-seed-and-agencies.md": {
+    "mtime": 1793874574.8778322,
+    "seen": 1793876481.7526288,
+    "ast_hash": "4595e9a2201ef994da1a67159fa28704",
+    "semantic_hash": ""
+  },
+  "docs/issues/08-transition-service.md": {
+    "mtime": 1793874575.0079134,
+    "seen": 1793876481.7526295,
+    "ast_hash": "babfd7079cd6c8af785a91357c1a1478",
+    "semantic_hash": ""
+  },
+  "docs/issues/09-scan-api.md": {
+    "mtime": 1793874575.0550928,
+    "seen": 1793876481.7526307,
+    "ast_hash": "46cdbbab22d76495609c5061f17732a2",
+    "semantic_hash": ""
+  },
+  "docs/issues/10-shipment-api.md": {
+    "mtime": 1793874575.1962667,
+    "seen": 1793876481.7526312,
+    "ast_hash": "462843fbb514aa97bb4025c865cb1c4e",
+    "semantic_hash": ""
+  },
+  "docs/issues/11-notifications.md": {
+    "mtime": 1793874575.2334528,
+    "seen": 1793876481.7526324,
+    "ast_hash": "d6c6edcecd489efc46f4b68490f5dee8",
+    "semantic_hash": ""
+  },
+  "docs/issues/12-mobile-auth.md": {
+    "mtime": 1793874575.3885317,
+    "seen": 1793876481.752633,
+    "ast_hash": "95e3093fef0d034822981dddf2d66cf3",
+    "semantic_hash": ""
+  },
+  "docs/issues/13-mobile-agency-search.md": {
+    "mtime": 1793874575.4358685,
+    "seen": 1793876481.7526338,
+    "ast_hash": "1d561a9ad2e31219bd88bb1542a07827",
+    "semantic_hash": ""
+  },
+  "docs/issues/14-mobile-create-shipment.md": {
+    "mtime": 1793874575.5839548,
+    "seen": 1793876481.7526345,
+    "ast_hash": "71289f012493db0fe32adc7e10f11a2f",
+    "semantic_hash": ""
+  },
+  "docs/issues/15-mobile-shipment-lists.md": {
+    "mtime": 1793874575.6312826,
+    "seen": 1793876481.7526355,
+    "ast_hash": "9eb4ec0769fb305c8a020631abe8128c",
+    "semantic_hash": ""
+  },
+  "docs/issues/16-mobile-pro-scanner.md": {
+    "mtime": 1793874575.7897048,
+    "seen": 1793876481.7526362,
+    "ast_hash": "a614882233f594dc52cdb5bd731b560d",
+    "semantic_hash": ""
+  },
+  "docs/issues/17-deployment-readme.md": {
+    "mtime": 1793874575.8437872,
+    "seen": 1793876481.752637,
+    "ast_hash": "3aaa2da64af59385b29bc46663028735",
+    "semantic_hash": ""
+  },
+  "docs/issues/README.md": {
+    "mtime": 1793874574.2428987,
+    "seen": 1793876481.7526374,
+    "ast_hash": "c4a1c10f9fb7fe7e1815d59c6f14f5df",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/plans/2026-11-05-transport-agency-mvp.md": {
+    "mtime": 1793873649.137074,
+    "seen": 1793876481.752638,
+    "ast_hash": "b8464437fdecb0d2d3c28f4ac5f106b7",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-11-05-transport-agency-mvp-design.md": {
+    "mtime": 1793873423.5592992,
+    "seen": 1793876481.7526388,
+    "ast_hash": "7d67f7d7d898aa1766e9937b81459869",
+    "semantic_hash": ""
+  },
+  "mobile/CLAUDE.md": {
+    "mtime": 1793875402.8111742,
+    "seen": 1793876481.7526395,
+    "ast_hash": "a4f945a70ba1177ccbb5d41e2b0ac17b",
+    "semantic_hash": ""
+  },
+  "colis-tracking-agency-specs.pdf": {
+    "mtime": 1793866419.971451,
+    "seen": 1793876481.75264,
+    "ast_hash": "a780b12433e94febd3a8cd4ff99d97d5",
+    "semantic_hash": ""
+  }
+}

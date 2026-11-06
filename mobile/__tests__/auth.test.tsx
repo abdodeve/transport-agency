@@ -128,6 +128,42 @@ test('redirects to phone step when user has no phone', async () => {
   );
 });
 
+test('on web, where expo-secure-store is unavailable, login still redirects and keeps the token', async () => {
+  const { Platform } = require('react-native');
+  const SecureStore = require('expo-secure-store');
+  const webStore: Record<string, string> = {};
+  const original = Platform.OS;
+  Platform.OS = 'web';
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (k: string) => webStore[k] ?? null,
+    setItem: (k: string, v: string) => {
+      webStore[k] = v;
+    },
+    removeItem: (k: string) => {
+      delete webStore[k];
+    },
+  };
+  // expo-secure-store's web build exports {}, so every call throws a TypeError.
+  const boom = async () => {
+    throw new TypeError('ExpoSecureStore.setValueWithKeyAsync is not a function');
+  };
+  SecureStore.setItemAsync.mockImplementationOnce(boom);
+  try {
+    mockApi({
+      'POST /auth/login': { status: 200, body: { access_token: 't', user: user({ phone: null }) } },
+    });
+    await render(<Gated />);
+    await fireEvent.changeText(await screen.findByPlaceholderText(fr.auth.email), 'a@b.fr');
+    await fireEvent.changeText(screen.getByPlaceholderText(fr.auth.password), 'motdepasse1');
+    await fireEvent.press(screen.getByText(fr.auth.signIn));
+    expect(await screen.findByText('redirect:/(auth)/phone')).toBeTruthy();
+    expect(webStore.token).toBe('t');
+  } finally {
+    Platform.OS = original;
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  }
+});
+
 test('invalid phone shows French error from 422', async () => {
   store.token = 't';
   mockApi({

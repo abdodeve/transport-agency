@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     resend_api_key: str | None = None
     resend_from: str = "onboarding@resend.dev"
     seed_pro_password: str | None = None
+    # Comma-separated origins allowed to call the API from a browser (Expo web).
+    cors_origins: str = "*"
 
     @field_validator("database_url")
     @classmethod

@@ -1,11 +1,9 @@
-import * as SecureStore from 'expo-secure-store';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { apiFetch, setAuthToken } from '../api/client';
 import { queryClient } from '../api/queryClient';
 import { registerPushToken } from './push';
-
-const TOKEN_KEY = 'token';
+import { clearToken, getToken, saveToken } from './tokenStorage';
 
 export type User = {
   id: number;
@@ -51,7 +49,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        const token = await SecureStore.getItemAsync(TOKEN_KEY);
+        const token = await getToken();
         if (!token) return;
         setAuthToken(token);
         const me = await apiFetch<User>('/me');
@@ -60,7 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         void registerPushToken();
       } catch {
         setAuthToken(null);
-        await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => undefined);
+        await clearToken().catch(() => undefined);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -73,7 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const startSession = useCallback(async (out: TokenOut) => {
     queryClient.clear();
     setAuthToken(out.access_token);
-    await SecureStore.setItemAsync(TOKEN_KEY, out.access_token);
+    await saveToken(out.access_token);
     setUser(out.user);
     void registerPushToken();
   }, []);
@@ -102,7 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut() {
         setAuthToken(null);
         queryClient.clear();
-        void SecureStore.deleteItemAsync(TOKEN_KEY);
+        void clearToken().catch(() => undefined);
         setUser(null);
       },
     }),

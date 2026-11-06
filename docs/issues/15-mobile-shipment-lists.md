@@ -1,6 +1,6 @@
 # 15 — Mobile shipment lists and handover QR (client)
 
-Status: todo · Area: mobile · Blocked by: 10, 12 · Plan: Task 15
+Status: done · Area: mobile · Blocked by: 10, 12 · Plan: Task 15
 
 ## Goal
 Senders follow their shipments; recipients see incoming parcels and get the handover QR once available.
@@ -12,10 +12,10 @@ Senders follow their shipments; recipients see incoming parcels and get the hand
 - Cancel button for the sender, visible only in `created`.
 
 ## Acceptance criteria
-- [ ] Sent and incoming tabs list the right shipments.
-- [ ] Each status shows its French label.
-- [ ] Incoming shipment with a handover token shows the QR; without one, no QR.
-- [ ] Cancel is hidden unless the status is `created`.
+- [x] Sent and incoming tabs list the right shipments.
+- [x] Each status shows its French label.
+- [x] Incoming shipment with a handover token shows the QR; without one, no QR.
+- [x] Cancel is hidden unless the status is `created`.
 
 ## Out of scope
 Push-notification handling UI beyond opening the app.

@@ -1,6 +1,6 @@
 # 04 — Data model and first migration
 
-Status: in progress · Area: backend · Blocked by: 01 · Plan: Task 4
+Status: done · Area: backend · Blocked by: 01 · Plan: Task 4
 
 ## Goal
 SQLModel tables for the whole MVP, the first Alembic migration, and shared test fixtures.
@@ -14,7 +14,7 @@ SQLModel tables for the whole MVP, the first Alembic migration, and shared test 
 ## Acceptance criteria
 - [x] `test_shipment_roundtrip`: a shipment is saved and reloaded with `status == created` and its `pickup_token`.
 - [x] `alembic upgrade head` succeeds on a fresh SQLite file.
-- [ ] CI is green.
+- [x] CI is green.
 
 ## Out of scope
 Endpoints, seed data.

@@ -1,6 +1,6 @@
 # 12 — Mobile auth (email + password login, register, phone step, role routing)
 
-Status: todo · Area: mobile · Blocked by: 06, 18 · Plan: Task 12
+Status: done · Area: mobile · Blocked by: 06, 18 · Plan: Task 12
 
 ## Goal
 Log in or register with email and password, give a phone number once, and land on the right area for the role.
@@ -12,12 +12,12 @@ Log in or register with email and password, give a phone number once, and land o
 - Register the Expo push token with `PUT /me/push-token` after login.
 
 ## Acceptance criteria
-- [ ] Login screen shown when signed out, with a link to the register screen.
-- [ ] Wrong password (401) and existing email on register (409) show French errors.
-- [ ] Redirect to the phone step when the user has no phone.
-- [ ] Invalid phone shows a French error from the 422.
-- [ ] A pro user lands on the pro home.
-- [ ] All strings in `fr.ts`; `npx jest` and `tsc` pass.
+- [x] Login screen shown when signed out, with a link to the register screen.
+- [x] Wrong password (401) and existing email on register (409) show French errors.
+- [x] Redirect to the phone step when the user has no phone.
+- [x] Invalid phone shows a French error from the 422.
+- [x] A pro user lands on the pro home.
+- [x] All strings in `fr.ts`; `npx jest` and `tsc` pass.
 
 ## Out of scope
 Business screens.

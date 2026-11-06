@@ -1,0 +1,34 @@
+# Render Blueprint (free tier). Create it with New > Blueprint and point it at this repo.
+databases:
+  - name: transport-db
+    plan: free
+    databaseName: transport
+    user: transport
+
+services:
+  - type: web
+    name: transport-api
+    runtime: docker
+    plan: free
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    # preDeployCommand is not available on free plans: migrate at start instead.
+    dockerCommand: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    envVars:
+      - key: ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: transport-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEFAULT_PHONE_REGION
+        value: FR
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        value: onboarding@resend.dev
+      - key: SEED_PRO_PASSWORD
+        sync: false

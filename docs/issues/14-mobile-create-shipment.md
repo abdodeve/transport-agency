@@ -1,6 +1,6 @@
 # 14 — Mobile create shipment and pickup QR (client)
 
-Status: todo · Area: mobile · Blocked by: 10, 13 · Plan: Task 14
+Status: done · Area: mobile · Blocked by: 10, 13 · Plan: Task 14
 
 ## Goal
 A sender registers a parcel and gets a QR code for the pro to scan.
@@ -11,10 +11,10 @@ A sender registers a parcel and gets a QR code for the pro to scan.
 - Success screen showing `react-native-qrcode-svg` with the `pickup_token`.
 
 ## Acceptance criteria
-- [ ] Destination cities are limited to those the chosen agency serves.
-- [ ] Submit is disabled until recipient name and phone are filled.
-- [ ] The success screen renders the QR with the pickup token.
-- [ ] API validation errors (422) are shown in French.
+- [x] Destination cities are limited to those the chosen agency serves.
+- [x] Submit is disabled until recipient name and phone are filled.
+- [x] The success screen renders the QR with the pickup token.
+- [x] API validation errors (422) are shown in French.
 
 ## Out of scope
 Favourite recipients.

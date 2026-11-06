@@ -1,6 +1,6 @@
 # 11 — Notifications (push on arrival, invite email)
 
-Status: todo · Area: backend · Blocked by: 08, 10 · Plan: Task 11
+Status: done · Area: backend · Blocked by: 08, 10 · Plan: Task 11
 
 ## Goal
 Notify the recipient when the parcel is available, and invite them by email when they have no account.
@@ -12,9 +12,9 @@ Notify the recipient when the parcel is available, and invite them by email when
 - Notification failures are logged and never fail the request.
 
 ## Acceptance criteria
-- [ ] Invite sent when email given and no account; not sent when an account exists or no email was given.
-- [ ] Push sent on arrival to a recipient with a token.
-- [ ] A notifier exception does not fail the arrival scan.
+- [x] Invite sent when email given and no account; not sent when an account exists or no email was given.
+- [x] Push sent on arrival to a recipient with a token.
+- [x] A notifier exception does not fail the arrival scan.
 
 ## Out of scope
 WhatsApp, sender notifications.

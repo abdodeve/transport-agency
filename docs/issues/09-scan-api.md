@@ -1,6 +1,6 @@
 # 09 — Scan API
 
-Status: todo · Area: backend · Blocked by: 06, 08 · Plan: Task 9
+Status: done · Area: backend · Blocked by: 06, 08 · Plan: Task 9
 
 ## Goal
 Let a pro scan a QR token; the API works out the action from the shipment status and the pro's location.
@@ -12,11 +12,11 @@ Let a pro scan a QR token; the API works out the action from the shipment status
 - `pickup_token` means pickup when `created`, arrival when `picked_up`/`in_transit`; `handover_token` means delivery when `available_at_agency`.
 
 ## Acceptance criteria
-- [ ] Preview of a pickup token returns action `pickup`.
-- [ ] Full journey works: pickup, arrive, deliver via tokens.
-- [ ] Unknown token returns 404; empty or 200-character garbage token returns 404, not 500.
-- [ ] A client role gets 403.
-- [ ] Pickup without a price returns 422.
+- [x] Preview of a pickup token returns action `pickup`.
+- [x] Full journey works: pickup, arrive, deliver via tokens.
+- [x] Unknown token returns 404; empty or 200-character garbage token returns 404, not 500.
+- [x] A client role gets 403.
+- [x] Pickup without a price returns 422.
 
 ## Out of scope
 Mobile scanner (issue 16).

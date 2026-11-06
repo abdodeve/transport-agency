@@ -1,6 +1,6 @@
 # 16 — Mobile pro scanner and list
 
-Status: todo · Area: mobile · Blocked by: 09, 10, 12 · Plan: Task 16
+Status: done · Area: mobile · Blocked by: 09, 10, 12 · Plan: Task 16
 
 ## Goal
 A pro scans a QR code and completes pickup, arrival or handover, and sees the shipments of their location.
@@ -11,11 +11,11 @@ A pro scans a QR code and completes pickup, arrival or handover, and sees the sh
 - Pro home listing shipments of the assigned location.
 
 ## Acceptance criteria
-- [ ] Camera permission denied shows a French message and a retry button.
-- [ ] A pickup token shows the price and kg form.
-- [ ] The verified checkbox is hidden when the sender is already verified.
-- [ ] Arrival and handover show only a confirm button.
-- [ ] Unknown token (404) shows a French error and allows scanning again.
+- [x] Camera permission denied shows a French message and a retry button.
+- [x] A pickup token shows the price and kg form.
+- [x] The verified checkbox is hidden when the sender is already verified.
+- [x] Arrival and handover show only a confirm button.
+- [x] Unknown token (404) shows a French error and allows scanning again.
 
 ## Out of scope
 Offline scanning.

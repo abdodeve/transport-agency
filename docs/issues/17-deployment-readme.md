@@ -1,6 +1,6 @@
 # 17 — Deployment and README
 
-Status: todo · Area: infra · Blocked by: all · Plan: Task 17
+Status: in progress · Area: infra · Blocked by: all · Plan: Task 17
 
 ## Goal
 The API runs on a free-tier host, and anyone can set up and run the project from the README.

@@ -1,6 +1,6 @@
 # 10 — Shipment API
 
-Status: todo · Area: backend · Blocked by: 05, 06, 08, 09 · Plan: Task 10
+Status: done · Area: backend · Blocked by: 05, 06, 08, 09 · Plan: Task 10
 
 ## Goal
 Create and read shipments, with recipient linking by phone and the right visibility per role.
@@ -12,12 +12,12 @@ Create and read shipments, with recipient linking by phone and the right visibil
 - Status shown after `sync_in_transit`.
 
 ## Acceptance criteria
-- [ ] Create returns a `pickup_token` and status `created`.
-- [ ] Locations of different agencies, route city mismatch, and past departure each return 422.
-- [ ] A recipient typed as `06 12 34 56 78` appears in the incoming list of the user registered as `+33612345678`.
-- [ ] The recipient never sees `pickup_token`.
-- [ ] Sender equals recipient sees the shipment in both lists.
-- [ ] Unrelated client gets 403; cancel after pickup returns 409.
+- [x] Create returns a `pickup_token` and status `created`.
+- [x] Locations of different agencies, route city mismatch, and past departure each return 422.
+- [x] A recipient typed as `06 12 34 56 78` appears in the incoming list of the user registered as `+33612345678`.
+- [x] The recipient never sees `pickup_token`.
+- [x] Sender equals recipient sees the shipment in both lists.
+- [x] Unrelated client gets 403; cancel after pickup returns 409.
 
 ## Out of scope
 Notifications (issue 11).

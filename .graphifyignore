@@ -1,0 +1,6 @@
+# Vendored agent skills (third-party docs, not project code)
+.claude/skills/**
+.opencode/skills/**
+
+# Generated graph output
+graphify-out/**

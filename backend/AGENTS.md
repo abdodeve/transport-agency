@@ -1,6 +1,6 @@
 # backend
 
-FastAPI + SQLModel + Alembic. Python managed with uv; lint with ruff. Root rules in `../CLAUDE.md` also apply. These are the planned conventions; adjust this file when the first issues set the real structure.
+FastAPI + SQLModel + Alembic. Python managed with uv; lint with ruff. Root rules in `../AGENTS.md` also apply. These are the planned conventions; adjust this file when the first issues set the real structure.
 
 ## Layout
 - `app/main.py` app and router registration; `config.py` settings (`get_settings()`); `db.py` (`get_session` dependency)

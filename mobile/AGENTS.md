@@ -1,6 +1,6 @@
 # mobile
 
-Expo (managed) + React Native + TypeScript, expo-router. Root rules in `../CLAUDE.md` also apply. These are the planned conventions; adjust this file when the first issues set the real structure.
+Expo (managed) + React Native + TypeScript, expo-router. Root rules in `../AGENTS.md` also apply. These are the planned conventions; adjust this file when the first issues set the real structure.
 
 ## Layout
 - `app/` expo-router screens: `(auth)/` login and phone, `(client)/` agency search, new shipment, shipment lists, `(pro)/` home and scanner

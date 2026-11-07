@@ -15,7 +15,7 @@ User decision (2026-11-05): no Google sign-in/sign-up, only login/password. Issu
 - Emails are trimmed and lower-cased on write and on lookup.
 - `Settings.seed_pro_password`; `seed` sets it as the seeded pros' initial password and fails if it is unset. Document it in `.env.example`.
 - Remove Google leftovers: `Settings.google_client_id`, its line in `.env.example`, any compose reference.
-- Update `backend/CLAUDE.md` if the layout changes.
+- Update `backend/AGENTS.md` if the layout changes.
 
 ## Acceptance criteria
 - [x] Register creates a client and returns a token; the stored hash is not the clear password.

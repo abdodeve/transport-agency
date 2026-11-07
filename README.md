@@ -20,7 +20,7 @@ Statuses: `created → picked_up → in_transit → available_at_agency → deli
 - `docs/issues/`: one file per unit of work, with the order in `docs/issues/README.md`
 - `colis-tracking-agency-specs.pdf`: original requirements (French)
 
-Development is spec-driven with Claude Code, one issue at a time (`/transport-issue issue-N`). Read `CLAUDE.md` for the project rules.
+Development is spec-driven with Claude Code, one issue at a time (`/transport-issue issue-N`). Read `AGENTS.md` for the project rules.
 
 ## Prerequisites
 [uv](https://docs.astral.sh/uv/), Node.js, Docker (optional), and the Expo Go app on your phone.

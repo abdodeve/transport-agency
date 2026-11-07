@@ -21,12 +21,12 @@ Input: `$ARGUMENTS`. Take the number, zero-pad to two digits (`NN`).
 ## 2. Build
 
 1. Announce in 3–5 lines: scope, files to touch. Set `Status: in progress`.
-2. **REQUIRED SUB-SKILL:** Use superpowers:test-driven-development. Follow the plan's steps in order: failing test, watch it fail, implement, watch it pass.
+2. **REQUIRED SUB-SKILL:** Use test-driven-development. Follow the plan's steps in order: failing test, watch it fail, implement, watch it pass.
 3. Stay inside the issue. "Out of scope" lines are walls.
 
 ## 3. Close
 
-1. **REQUIRED SUB-SKILL:** Use superpowers:verification-before-completion.
+1. **REQUIRED SUB-SKILL:** Use verification-before-completion.
 2. Run the area's checks: backend `cd backend && uv run pytest && uv run ruff check .`; mobile `cd mobile && npx jest && npx tsc --noEmit`; plus any command in the acceptance criteria.
 3. Tick an acceptance box only with its evidence on screen. All ticked: `Status: done`. Otherwise stay `in progress` and list what is missing.
 4. Report in a few lines: what was built, the real verification output, deviations from the plan, the next unblocked issue (from `docs/issues/README.md`).

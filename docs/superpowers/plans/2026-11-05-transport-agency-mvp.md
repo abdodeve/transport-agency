@@ -224,3 +224,32 @@
 
 - [ ] **Step 1: Write failing tests:** `register creates client and returns token`; `register with existing email returns 409`; `register with seeded pro email returns 409`; `register with short password returns 422`; `login returns token and role`; `login is case-insensitive on email`; `wrong password and unknown email both return 401 with the same body`; `seeded pro can log in with the seed password and gets role pro`; `password is stored hashed, never in clear`.
 - [ ] **Step 2: Run** — FAIL. **Step 3: Implement** (add `argon2-cffi`; remove Google bits from code, `.env.example` and compose). **Step 4: Run** `uv run pytest && uv run ruff check .` — PASS. Commit.
+
+### Task 20: Destination-first shipment creation flow
+
+**Files:** Modify `backend/app/services/agencies.py`, `backend/app/routers/agencies.py`, `backend/tests/test_agencies.py`, `mobile/src/api/agencies.ts`, `mobile/app/(client)/new-shipment.tsx`, `mobile/__tests__/new-shipment.test.tsx`, `mobile/src/i18n/fr.ts`
+
+**Interfaces:**
+- Produces: `search_agencies(session, q, city, origin_city, destination_city)` where `origin_city` / `destination_city` keep only agencies with a future `Route` matching that city, fold-insensitive; `GET /agencies?origin_city=&destination_city=`.
+- Produces (mobile): `useAgenciesByRoute(originCity: string, destinationCity: string)` over `GET /agencies?origin_city=…&destination_city=…`.
+- `new-shipment.tsx` becomes a standalone screen (no required `agencyId`): destination city → origin city → agency → origin location → destination location → departure date → recipient name/phone/email. The destination step is an autocomplete: a text input with a suggestion list directly under it; typing filters it and pressing a suggestion selects that city (French empty message when nothing matches).
+
+- [ ] **Step 1: Write failing backend tests:** `origin and destination filters keep only agencies with a matching route`; `origin filter is accent-insensitive`; `destination filter is case-insensitive`; `a route in the past does not match the filters`.
+- [ ] **Step 2: Run** `cd backend && uv run pytest tests/test_agencies.py` — FAIL.
+- [ ] **Step 3: Implement** the filters. **Step 4: Run** pytest — PASS.
+- [ ] **Step 5: Write failing mobile tests:** `destination cities list all served cities`; `origin cities are limited to those reaching the destination`; `agency list is limited to matching routes`; `submit sends the same ShipmentCreate payload`; `success screen renders the pickup QR`.
+- [ ] **Step 6: Run** `cd mobile && npx jest __tests__/new-shipment.test.tsx` — FAIL.
+- [ ] **Step 7: Implement** the multi-step flow and French strings. **Step 8: Run** `npx jest && npx tsc --noEmit` — PASS.
+
+### Task 21: Client home lists cities first
+
+**Files:** Modify `mobile/app/(client)/index.tsx`, `mobile/src/api/agencies.ts`, `mobile/src/i18n/fr.ts`, `mobile/__tests__/agencies.test.tsx`
+
+**Interfaces:**
+- Produces (mobile): `useAgenciesByCity(city: string)` over `GET /agencies?city=…`, enabled only when a city is selected.
+- Client home step 1 derives unique served cities from all agencies' `locations`, offers a searchable city list (accent/case-insensitive), and shows a French empty state when nothing matches.
+- Step 2 lets the client pick a city, fetches the agencies serving it, lists them, and offers "Changer de ville"; agency detail and its send entry point are unchanged.
+
+- [ ] **Step 1: Write failing tests:** `client home lists served cities and not agencies`; `typing filters cities ignoring case and accents`; `tapping a city lists the agencies that serve it`; `changing the city returns to the city list`; `a city without agencies shows the French empty state`.
+- [ ] **Step 2: Run** `cd mobile && npx jest __tests__/agencies.test.tsx` — FAIL.
+- [ ] **Step 3: Implement** the city-first home and French strings. **Step 4: Run** `npx jest && npx tsc --noEmit` — PASS.

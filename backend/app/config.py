@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./dev.db"
     jwt_secret: str = "dev-only-secret-change-me-in-production-0123456789"
     env: str = "dev"
+    cors_origins: str = "http://localhost:8081,http://127.0.0.1:8081"
     default_phone_region: str = "FR"
     resend_api_key: str | None = None
     resend_from: str = "onboarding@resend.dev"

@@ -33,3 +33,22 @@ export function useAgency(id: number) {
     queryFn: () => apiFetch<Agency>(`/agencies/${id}`),
   });
 }
+
+export function useAgenciesByRoute(originCity: string, destinationCity: string) {
+  return useQuery({
+    queryKey: ['agencies', 'route', originCity, destinationCity],
+    queryFn: () =>
+      apiFetch<Agency[]>(
+        `/agencies?origin_city=${encodeURIComponent(originCity)}&destination_city=${encodeURIComponent(destinationCity)}`,
+      ),
+    enabled: originCity !== '' && destinationCity !== '',
+  });
+}
+
+export function useAgenciesByCity(city: string) {
+  return useQuery({
+    queryKey: ['agencies', city],
+    queryFn: () => apiFetch<Agency[]>(`/agencies?city=${encodeURIComponent(city)}`),
+    enabled: city !== '',
+  });
+}

@@ -162,3 +162,84 @@ def test_seed_covers_at_least_three_cities(session: Session):
 def test_unauthenticated_request_returns_401(client: TestClient):
     assert client.get("/agencies").status_code == 401
     assert client.get("/agencies/1").status_code == 401
+
+
+def test_origin_and_destination_filters_keep_only_matching_agencies(
+    client: TestClient, session: Session
+):
+    seed(session)
+    headers = headers_for_client(session)
+
+    response = client.get(
+        "/agencies",
+        params={"origin_city": "Paris", "destination_city": "Dakar"},
+        headers=headers,
+    )
+
+    assert names(response) == ["Trans Sahel"]
+
+
+def test_origin_and_destination_filters_match_seeded_route(client: TestClient, session: Session):
+    seed(session)
+    headers = headers_for_client(session)
+
+    response = client.get(
+        "/agencies",
+        params={"origin_city": "Paris", "destination_city": "Yaoundé"},
+        headers=headers,
+    )
+
+    assert names(response) == ["Express Afrique"]
+
+
+def test_origin_filter_is_accent_insensitive(client: TestClient, session: Session):
+    seed(session)
+    agency = session.exec(select(Agency).where(Agency.name == "Express Afrique")).one()
+    session.add(
+        Route(
+            agency_id=agency.id,
+            origin_city="Yaoundé",
+            destination_city="Douala",
+            departure_date=today() + timedelta(days=3),
+            estimated_arrival_date=today() + timedelta(days=4),
+        )
+    )
+    session.commit()
+    headers = headers_for_client(session)
+
+    response = client.get(
+        "/agencies",
+        params={"origin_city": "yaounde", "destination_city": "douala"},
+        headers=headers,
+    )
+
+    assert names(response) == ["Express Afrique"]
+
+
+def test_destination_filter_is_case_insensitive(client: TestClient, session: Session):
+    seed(session)
+    headers = headers_for_client(session)
+
+    response = client.get("/agencies", params={"destination_city": "DAKAR"}, headers=headers)
+
+    assert names(response) == ["Trans Sahel"]
+
+
+def test_past_route_does_not_match_filters(client: TestClient, session: Session):
+    seed(session)
+    agency = session.exec(select(Agency).where(Agency.name == "Express Afrique")).one()
+    session.add(
+        Route(
+            agency_id=agency.id,
+            origin_city="Paris",
+            destination_city="Garoua",
+            departure_date=today() - timedelta(days=1),
+            estimated_arrival_date=today() + timedelta(days=6),
+        )
+    )
+    session.commit()
+    headers = headers_for_client(session)
+
+    response = client.get("/agencies", params={"destination_city": "Garoua"}, headers=headers)
+
+    assert names(response) == []

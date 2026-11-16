@@ -44,7 +44,7 @@ Anything that makes the app heavier than the flow needs: microservices, queues/s
 ## Shipment flow
 Statuses: `created → picked_up → in_transit → available_at_agency → delivered`, plus `cancelled`.
 
-1. **Create** (sender): picks origin city → origin agency location; destination city → destination agency location; enters recipient name, phone (required), email (optional). App shows a pickup QR code (opaque token).
+1. **Create** (sender): picks destination city → origin city → agency with a matching route → origin location → destination location → dated departure; enters recipient name, phone (required), email (optional). App shows a pickup QR code (opaque token).
 2. **Pickup** (pro at the origin location): scans the QR, enters price and kg, ticks "client verified" if it is the client's first shipment (the flag is stored on the client and applies to all later shipments; any pro can set it). Status → `picked_up`.
 3. **In transit**: automatic, driven by the route's departure date, not by a scan. **(builder's call)** Implemented lazily: a `picked_up` shipment whose departure date has passed is treated as `in_transit` when read or scanned, and the transition is recorded then. No scheduler.
 4. **Arrival** (pro at the destination location): scans the parcel again. Status → `available_at_agency`; the recipient is notified (push; email invite if they have no account yet) and gets a handover QR.
@@ -70,7 +70,7 @@ A shipment is linked to the recipient by phone number. If the recipient has no a
 - **`identity_verified`**: gates nothing. It is shown to pros so they know whether to tick the box at pickup.
 - **Pro permissions**: a pro sees and scans shipments whose origin or destination is their assigned location. Only the origin-location pro may cancel.
 - **Agency search**: matches city and agency names, case- and accent-insensitive.
-- **One agency per parcel (delegated decision)**: origin and destination locations always belong to the same agency, because routes belong to one agency. Sender flow: origin city → origin agency location → destination city (only cities that agency serves) → that agency's location there → a dated departure from the agency's list. The shipment is bound to the chosen departure at creation. Agency changes mid-journey are out of scope.
+- **One agency per parcel (delegated decision)**: origin and destination locations always belong to the same agency, because routes belong to one agency. Sender flow: destination city → origin city (only origins that reach that destination) → agency with a matching route → origin location → destination location → a dated departure from that agency's list. The shipment is bound to the chosen departure at creation. Agency changes mid-journey are out of scope.
 - **Phone format (delegated decision)**: numbers are normalised to E.164 on input and on matching; default country is France (+33) when no country code is typed. The default is a single config value.
 - **Login method (changed)**: Google login was dropped in favour of email + password (user decision). Issue 03 (Google spike) is cancelled; Expo Go is enough for the app.
 

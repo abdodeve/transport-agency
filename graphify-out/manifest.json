@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "backend/app/config.py": {
-    "mtime": 1794039299.7420704,
-    "seen": 1794042091.1643517,
-    "ast_hash": "43bbfe6fd6bd5b21f27706f7b4441abe",
+    "mtime": 1794237602.294655,
+    "seen": 1794237743.6058629,
+    "ast_hash": "075522da4506b6bbc03130129ce44044",
     "semantic_hash": ""
   },
   "backend/app/db.py": {
@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "backend/app/main.py": {
-    "mtime": 1794039299.747072,
-    "seen": 1794042091.1643517,
-    "ast_hash": "07e34d86161a6d0f408f575661e9fabc",
+    "mtime": 1794237602.294655,
+    "seen": 1794237743.6058629,
+    "ast_hash": "cbcae8b38895bbe33e410b48d298135b",
     "semantic_hash": ""
   },
   "backend/pyproject.toml": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1794045230.4572735,
-    "seen": 1794045257.2712626,
-    "ast_hash": "0c6e3809282389436fbf3174bbed419f",
+    "mtime": 1794237697.3673773,
+    "seen": 1794237743.6058629,
+    "ast_hash": "2ac25c196054dd652dcaf33f2cbe99b6",
     "semantic_hash": ""
   },
   "docs/issues/01-backend-skeleton.md": {
@@ -168,21 +168,21 @@
     "semantic_hash": ""
   },
   "docs/issues/README.md": {
-    "mtime": 1794039299.8619416,
-    "seen": 1794042091.1653626,
-    "ast_hash": "776b86c35fb40429ab2a288608130d60",
+    "mtime": 1794726241.3655055,
+    "seen": 1794726940.7538939,
+    "ast_hash": "6e00513b1053ae1efaa220c0a7a7488f",
     "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-11-05-transport-agency-mvp.md": {
-    "mtime": 1794042030.8260913,
-    "seen": 1794042091.1653626,
-    "ast_hash": "7d3337b969e395e4a7887ef47bd53d3f",
+    "mtime": 1794726270.7017386,
+    "seen": 1794726940.7538939,
+    "ast_hash": "7e23080bdc4be37679b2b8ee5c41da00",
     "semantic_hash": ""
   },
   "docs/superpowers/specs/2026-11-05-transport-agency-mvp-design.md": {
-    "mtime": 1794039299.8704636,
-    "seen": 1794042091.1653626,
-    "ast_hash": "598223b6424c0a07fba832be72397461",
+    "mtime": 1794689621.0016012,
+    "seen": 1794690131.3977082,
+    "ast_hash": "7c4c91145aec47be43df79ca5a890072",
     "semantic_hash": ""
   },
   "colis-tracking-agency-specs.pdf": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "backend/app/routers/agencies.py": {
-    "mtime": 1794039299.7566352,
-    "seen": 1794042091.1643517,
-    "ast_hash": "8d43bd691cc576ac4e7fc76a405d012d",
+    "mtime": 1794689722.3900144,
+    "seen": 1794690131.3967059,
+    "ast_hash": "86b425591ed4144c5c588740a8dacfd3",
     "semantic_hash": ""
   },
   "backend/app/routers/auth.py": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "backend/app/services/agencies.py": {
-    "mtime": 1794039299.7754128,
-    "seen": 1794042091.1643517,
-    "ast_hash": "0abca8a80cae2d8b7ccc4016a438bd63",
+    "mtime": 1794689722.3900144,
+    "seen": 1794690131.3967059,
+    "ast_hash": "18aff28c325c5e51bab3fdebfb1b73c5",
     "semantic_hash": ""
   },
   "backend/app/services/transitions.py": {
@@ -276,9 +276,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_agencies.py": {
-    "mtime": 1794039299.789671,
-    "seen": 1794042091.1643517,
-    "ast_hash": "546f1b6d22407c7600355ea1b9bc5062",
+    "mtime": 1794726918.5019288,
+    "seen": 1794726940.7538939,
+    "ast_hash": "b376f5d36fa35ff05d216abb7c701aae",
     "semantic_hash": ""
   },
   "backend/tests/test_auth.py": {
@@ -318,9 +318,9 @@
     "semantic_hash": ""
   },
   "mobile/__tests__/auth.test.tsx": {
-    "mtime": 1794039299.9152186,
-    "seen": 1794042091.1643517,
-    "ast_hash": "e83596ac3b1e801ec1af429ac3a9ff8b",
+    "mtime": 1794239678.8125513,
+    "seen": 1794239800.4052339,
+    "ast_hash": "5782d801846b03657ef76adc6f6c8c64",
     "semantic_hash": ""
   },
   "mobile/app.json": {
@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "mobile/app/(client)/index.tsx": {
-    "mtime": 1794039299.939614,
-    "seen": 1794042091.1643517,
-    "ast_hash": "a2cbd2d5f4a8c2090b8eaf687b707155",
+    "mtime": 1794729464.00161,
+    "seen": 1794730658.5820742,
+    "ast_hash": "25c041a161fcca6fc8832df509b51ef9",
     "semantic_hash": ""
   },
   "mobile/app/(pro)/index.tsx": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "mobile/src/auth/AuthContext.tsx": {
-    "mtime": 1794039300.1421957,
-    "seen": 1794042091.1643517,
-    "ast_hash": "16b2582194bfb74f08c872bc936ff95f",
+    "mtime": 1794238241.054063,
+    "seen": 1794238369.3715587,
+    "ast_hash": "6e6e96004797be5c5e969fb4cc53baa6",
     "semantic_hash": ""
   },
   "mobile/src/auth/AuthForm.tsx": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "mobile/src/auth/AuthGate.tsx": {
-    "mtime": 1794039300.1471941,
-    "seen": 1794042091.1643517,
-    "ast_hash": "b57b1a3944621f1fa9984b5dc3c3c858",
+    "mtime": 1794239495.0871434,
+    "seen": 1794239800.4052339,
+    "ast_hash": "8cf4ea9d195856d2c27fe4d22f82f98f",
     "semantic_hash": ""
   },
   "mobile/src/auth/push.ts": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "mobile/src/i18n/fr.ts": {
-    "mtime": 1794039300.1547673,
-    "seen": 1794042091.1643517,
-    "ast_hash": "e50c015d757592bd250f05d5e10d2bf7",
+    "mtime": 1794730682.9462738,
+    "seen": 1794847203.665685,
+    "ast_hash": "44a29e838a1f8368b45cea1faef51ed7",
     "semantic_hash": ""
   },
   "mobile/tsconfig.json": {
@@ -510,21 +510,21 @@
     "semantic_hash": ""
   },
   "mobile/__tests__/agencies.test.tsx": {
-    "mtime": 1794039299.9094727,
-    "seen": 1794042091.1643517,
-    "ast_hash": "e1675abfac8b023e8ba8aa3f677b19e3",
+    "mtime": 1794729194.9432967,
+    "seen": 1794729275.626874,
+    "ast_hash": "248cd6bfceb284a49748a08f48f48aff",
     "semantic_hash": ""
   },
   "mobile/app/(client)/agency/[id].tsx": {
-    "mtime": 1794039299.9386013,
-    "seen": 1794042091.1643517,
-    "ast_hash": "144d92e386ae3d3a5c353024b2867e82",
+    "mtime": 1794729470.168074,
+    "seen": 1794730658.5820742,
+    "ast_hash": "92db40790097b4437027c0bc0d95dcb3",
     "semantic_hash": ""
   },
   "mobile/src/api/agencies.ts": {
-    "mtime": 1794039300.1008868,
-    "seen": 1794042091.1643517,
-    "ast_hash": "9213dbe6ee6721254c7370a6f50fd284",
+    "mtime": 1794726807.8591113,
+    "seen": 1794726940.7538939,
+    "ast_hash": "aad8a81e37ce9d47e2d54cb72c78a411",
     "semantic_hash": ""
   },
   "mobile/src/i18n/date.ts": {
@@ -534,15 +534,15 @@
     "semantic_hash": ""
   },
   "mobile/__tests__/new-shipment.test.tsx": {
-    "mtime": 1794039299.9192889,
-    "seen": 1794042091.1643517,
-    "ast_hash": "39607192c21682e32ee003697619226b",
+    "mtime": 1794848365.6535182,
+    "seen": 1794848645.5726428,
+    "ast_hash": "cab732367b2ffb3ae1a47f63aa63ae8d",
     "semantic_hash": ""
   },
   "mobile/app/(client)/new-shipment.tsx": {
-    "mtime": 1794039299.9431462,
-    "seen": 1794042091.1643517,
-    "ast_hash": "cacfacb198a713646abc104a1add1088",
+    "mtime": 1794848486.2443285,
+    "seen": 1794848645.5726428,
+    "ast_hash": "cd9275edadb233da867fb36e4f6dc2f9",
     "semantic_hash": ""
   },
   "mobile/src/api/shipments.ts": {
@@ -665,9 +665,63 @@
     "ast_hash": "b60db52c03e547f84598d6f583be69c4",
     "semantic_hash": ""
   },
+  "backend/tests/test_cors.py": {
+    "mtime": 1794237517.8400798,
+    "seen": 1794237743.6058629,
+    "ast_hash": "f5534b64f94ca7f816f3e4ff25d712de",
+    "semantic_hash": ""
+  },
+  "mobile/__tests__/auth-routing.test.tsx": {
+    "mtime": 1794239539.0845835,
+    "seen": 1794239800.4052339,
+    "ast_hash": "b387c26cdc8d0c57c9c3ca620605720e",
+    "semantic_hash": ""
+  },
+  "backend/app/seed_dummy.py": {
+    "mtime": 1794243180.1351676,
+    "seen": 1794243361.051768,
+    "ast_hash": "976110e34f5b3dd85fc75268dfaa80d2",
+    "semantic_hash": ""
+  },
+  "docs/issues/19-dummy-test-data.md": {
+    "mtime": 1794243343.9173045,
+    "seen": 1794243361.0522761,
+    "ast_hash": "2829564f39de623d6257581ba422def5",
+    "semantic_hash": ""
+  },
+  "docs/issues/20-destination-first-flow.md": {
+    "mtime": 1794724989.0827644,
+    "seen": 1794725006.6632233,
+    "ast_hash": "89f749f06d73ba7590c86d3e8829225f",
+    "semantic_hash": ""
+  },
+  "docs/issues/21-client-home-cities.md": {
+    "mtime": 1794726927.5552483,
+    "seen": 1794726940.7538939,
+    "ast_hash": "bec5c5c3e876da9cf8afebfe96d16ec0",
+    "semantic_hash": ""
+  },
+  "docs/issues/22-origin-city-filterable-dropdown.md": {
+    "mtime": 1794847188.2235334,
+    "seen": 1794847203.665685,
+    "ast_hash": "99921b3f613148774b7ea32e7747b1f0",
+    "semantic_hash": ""
+  },
+  "docs/issues/23-agency-filterable-dropdown.md": {
+    "mtime": 1794848149.4186692,
+    "seen": 1794848645.5731504,
+    "ast_hash": "6450d664aac214f5beb259c8f6379178",
+    "semantic_hash": ""
+  },
+  ".opencode/package-lock.json": {
+    "mtime": 1794046213.379184,
+    "seen": 1794237743.6068635,
+    "ast_hash": "8844090a4bde11d81d15b5cd48f029c6",
+    "semantic_hash": ""
+  },
   "mobile/package-lock.json": {
-    "mtime": 1794039300.0841405,
-    "seen": 1794042091.1653626,
+    "mtime": 1794142574.5717814,
+    "seen": 1794237743.6068635,
     "ast_hash": "ba1953ed041f56d6c423e6b6b3248649",
     "semantic_hash": ""
   }

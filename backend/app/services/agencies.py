@@ -38,7 +38,13 @@ def _to_out(session: Session, agency: Agency, locations: list[AgencyLocation]) -
     )
 
 
-def search_agencies(session: Session, q: str | None, city: str | None) -> list[AgencyOut]:
+def search_agencies(
+    session: Session,
+    q: str | None,
+    city: str | None,
+    origin_city: str | None = None,
+    destination_city: str | None = None,
+) -> list[AgencyOut]:
     """Data volume is small, so matching is done in Python to stay accent-insensitive."""
     results = []
     for agency in session.exec(select(Agency).order_by(Agency.name)).all():
@@ -49,6 +55,23 @@ def search_agencies(session: Session, q: str | None, city: str | None) -> list[A
             continue
         if city and not any(fold(city) == fold(loc.city) for loc in locations):
             continue
+        if origin_city or destination_city:
+            routes = session.exec(
+                select(Route).where(
+                    Route.agency_id == agency.id,
+                    Route.departure_date >= _today(),
+                )
+            ).all()
+            matched = any(
+                (not origin_city or fold(origin_city) == fold(route.origin_city))
+                and (
+                    not destination_city
+                    or fold(destination_city) == fold(route.destination_city)
+                )
+                for route in routes
+            )
+            if not matched:
+                continue
         results.append(_to_out(session, agency, locations))
     return results
 

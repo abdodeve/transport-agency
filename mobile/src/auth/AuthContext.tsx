@@ -73,7 +73,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const startSession = useCallback(async (out: TokenOut) => {
     queryClient.clear();
     setAuthToken(out.access_token);
-    await SecureStore.setItemAsync(TOKEN_KEY, out.access_token);
+    try {
+      await SecureStore.setItemAsync(TOKEN_KEY, out.access_token);
+    } catch {
+      // SecureStore has no web implementation; the session still works in memory there.
+    }
     setUser(out.user);
     void registerPushToken();
   }, []);
@@ -102,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut() {
         setAuthToken(null);
         queryClient.clear();
-        void SecureStore.deleteItemAsync(TOKEN_KEY);
+        void SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => undefined);
         setUser(null);
       },
     }),

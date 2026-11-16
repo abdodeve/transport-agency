@@ -13,9 +13,13 @@ router = APIRouter(prefix="/agencies", dependencies=[Depends(current_user)])
 def list_agencies(
     q: str | None = None,
     city: str | None = None,
+    origin_city: str | None = None,
+    destination_city: str | None = None,
     session: Session = Depends(get_session),
 ) -> list[AgencyOut]:
-    return agency_service.search_agencies(session, q, city)
+    return agency_service.search_agencies(
+        session, q, city, origin_city=origin_city, destination_city=destination_city
+    )
 
 
 @router.get("/{agency_id}", response_model=AgencyOut)

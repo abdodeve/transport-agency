@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import * as SecureStore from 'expo-secure-store';
 import React from 'react';
 import { Text } from 'react-native';
 
@@ -12,12 +13,12 @@ import PhoneScreen from '../app/(auth)/phone';
 import RegisterScreen from '../app/(auth)/register';
 
 const mockSegments: string[] = [];
+const mockReplace = jest.fn();
 jest.mock('expo-router', () => {
-  const { Text } = require('react-native');
   return {
-    Redirect: ({ href }: { href: string }) => <Text>{`redirect:${href}`}</Text>,
     Link: ({ children }: { children: React.ReactNode }) => <>{children}</>,
     useSegments: () => mockSegments,
+    useRouter: () => ({ replace: mockReplace }),
   };
 });
 
@@ -77,6 +78,7 @@ function Gated() {
 beforeEach(() => {
   for (const k of Object.keys(store)) delete store[k];
   mockSegments.length = 0;
+  mockReplace.mockClear();
   setAuthToken(null);
 });
 
@@ -90,8 +92,8 @@ async function signInWith(routes: Record<string, Reply>, ui: React.ReactElement)
 test('shows login screen when signed out', async () => {
   mockApi({});
   await render(<Gated />);
-  expect(await screen.findByText('redirect:/(auth)/login')).toBeTruthy();
-  expect(screen.getByText(fr.auth.noAccount)).toBeTruthy();
+  expect(await screen.findByText(fr.auth.noAccount)).toBeTruthy();
+  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(auth)/login'));
 });
 
 test('wrong password shows French error from 401', async () => {
@@ -122,7 +124,7 @@ test('redirects to phone step when user has no phone', async () => {
   await fireEvent.changeText(await screen.findByPlaceholderText(fr.auth.email), 'a@b.fr');
   await fireEvent.changeText(screen.getByPlaceholderText(fr.auth.password), 'motdepasse1');
   await fireEvent.press(screen.getByText(fr.auth.signIn));
-  expect(await screen.findByText('redirect:/(auth)/phone')).toBeTruthy();
+  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(auth)/phone'));
   await waitFor(() =>
     expect(api.mock.calls.some(([u, i]) => u.endsWith('/me/push-token') && i?.method === 'PUT')).toBe(true),
   );
@@ -154,7 +156,19 @@ test('pro user lands on pro home', async () => {
       </AuthGate>
     </AuthProvider>,
   );
-  expect(await screen.findByText('redirect:/(pro)')).toBeTruthy();
+  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(pro)'));
+});
+
+test('signs in even when secure storage is unavailable (web)', async () => {
+  (SecureStore.setItemAsync as jest.Mock).mockRejectedValueOnce(new Error('unavailable'));
+  mockApi({
+    'POST /auth/login': { status: 200, body: { access_token: 't', user: user() } },
+  });
+  await render(<Gated />);
+  await fireEvent.changeText(await screen.findByPlaceholderText(fr.auth.email), 'a@b.fr');
+  await fireEvent.changeText(screen.getByPlaceholderText(fr.auth.password), 'motdepasse1');
+  await fireEvent.press(screen.getByText(fr.auth.signIn));
+  await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/(client)'));
 });
 
 test('sign out clears the React Query cache', async () => {

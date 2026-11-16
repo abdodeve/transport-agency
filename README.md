@@ -60,6 +60,7 @@ Scan the QR code with Expo Go. The phone and the computer must be on the same Wi
 | `ENV` | `dev` | Environment name |
 | `DATABASE_URL` | `sqlite:///./dev.db` | SQLAlchemy URL. `postgres://` and `postgresql://` are rewritten to `postgresql+psycopg://` |
 | `JWT_SECRET` | dev-only value | Signs login tokens. Use a long random string in production |
+| `CORS_ORIGINS` | `http://localhost:8081,http://127.0.0.1:8081` | Comma-separated browser origins allowed to call the API (Expo web). Native apps do not need CORS |
 | `DEFAULT_PHONE_REGION` | `FR` | Region used to normalise phone numbers to E.164 |
 | `RESEND_API_KEY` | empty | Invite emails; when empty they are skipped. Expo push needs no key |
 | `RESEND_FROM` | `onboarding@resend.dev` | Sender of invite emails (domain verified in Resend) |

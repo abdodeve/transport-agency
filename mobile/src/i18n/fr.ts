@@ -1,5 +1,20 @@
 const fr = {
-  appName: 'Transport Agency',
+  appName: 'Relais',
+  tagline: "Vos colis, d'agence en agence.",
+  common: {
+    retry: 'Réessayer',
+    back: 'Retour',
+    loading: 'Chargement…',
+    search: 'Rechercher',
+    selected: 'Sélectionné',
+  },
+  nav: {
+    home: 'Accueil',
+    myShipments: 'Mes colis',
+    scan: 'Scanner',
+    pointShipments: 'Colis du point',
+    shipment: 'Colis',
+  },
   placeholder: {
     title: 'Bienvenue',
     subtitle: "L'application est en cours de construction.",
@@ -90,6 +105,8 @@ const fr = {
     loading: 'Chargement…',
     error: 'Impossible de charger les colis. Réessayez.',
     recipient: 'Destinataire',
+    statusLabel: 'Statut',
+    qrAlt: 'QR code du colis',
     status: {
       created: 'Enregistré',
       picked_up: "Pris en charge",

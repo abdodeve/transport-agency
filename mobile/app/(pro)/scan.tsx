@@ -1,12 +1,17 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRef, useState } from 'react';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { scanErrorMessage, useScanAction, useScanPreview } from '../../src/api/scan';
-import { Button, formStyles } from '../../src/auth/AuthForm';
+import { Button, Field, FormError, FormHint } from '../../src/auth/AuthForm';
+import { Card } from '../../src/components/ui/card';
+import { Heading } from '../../src/components/ui/heading';
+import { Pressable } from '../../src/components/ui/pressable';
+import { Text } from '../../src/components/ui/text';
+import { VStack } from '../../src/components/ui/vstack';
 import fr from '../../src/i18n/fr';
-
-const input = { borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12, marginBottom: 12 };
+import { Screen } from '../../src/ui/Screen';
+import { LoadingState } from '../../src/ui/StateViews';
 const decimal = (s: string) => s.trim().replace(',', '.');
 
 export default function Scan() {
@@ -46,33 +51,29 @@ export default function Scan() {
     }
   };
 
-  const wrapper = { flex: 1, padding: 24, justifyContent: 'center' as const };
-
   if (!permission) {
-    return (
-      <View style={wrapper}>
-        <Text>{t.permissionLoading}</Text>
-      </View>
-    );
+    return <LoadingState message={t.permissionLoading} />;
   }
 
   if (!permission.granted) {
     const settings = permission.canAskAgain === false;
     return (
-      <View style={wrapper}>
-        <Text style={formStyles.error}>{t.permissionDenied}</Text>
-        {settings && <Text style={formStyles.hint}>{t.openSettingsHint}</Text>}
-        <Button
-          label={t.retry}
-          onPress={() => (settings ? Linking.openSettings() : requestPermission())}
-        />
-      </View>
+      <Screen>
+        <VStack space="md" className="py-6">
+          <FormError>{t.permissionDenied}</FormError>
+          {settings && <FormHint>{t.openSettingsHint}</FormHint>}
+          <Button
+            label={t.retry}
+            onPress={() => (settings ? Linking.openSettings() : requestPermission())}
+          />
+        </VStack>
+      </Screen>
     );
   }
 
   if (token === null) {
     return (
-      <View style={{ flex: 1 }}>
+      <View className="flex-1 bg-black">
         <CameraView
           style={{ flex: 1 }}
           barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
@@ -82,34 +83,46 @@ export default function Scan() {
             setToken(data);
           }}
         />
-        <Text style={{ padding: 16, textAlign: 'center' }}>{t.aim}</Text>
+        <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
+          <View className="h-64 w-64 rounded-3xl border-4 border-white/90" />
+        </View>
+        <View className="bg-card px-5 py-4">
+          <Text accessibilityRole="text" className="text-center font-medium">
+            {t.aim}
+          </Text>
+        </View>
       </View>
     );
   }
 
   if (preview.isLoading) {
-    return (
-      <View style={wrapper}>
-        <Text>{t.loading}</Text>
-      </View>
-    );
+    return <LoadingState message={t.loading} />;
   }
 
   if (preview.isError || !preview.data) {
     return (
-      <View style={wrapper}>
-        <Text style={formStyles.error}>{scanErrorMessage(preview.error)}</Text>
-        <Button label={t.scanAgain} onPress={reset} />
-      </View>
+      <Screen>
+        <VStack space="md" className="py-6">
+          <FormError>{scanErrorMessage(preview.error)}</FormError>
+          <Button label={t.scanAgain} onPress={reset} />
+        </VStack>
+      </Screen>
     );
   }
 
   if (action.isSuccess) {
     return (
-      <View style={wrapper}>
-        <Text style={{ fontSize: 18, marginBottom: 16 }}>{t.done}</Text>
-        <Button label={t.scanAgain} onPress={reset} />
-      </View>
+      <Screen>
+        <VStack space="lg" className="items-center py-6">
+          <Text accessibilityElementsHidden importantForAccessibility="no" className="text-5xl text-success">
+            ✓
+          </Text>
+          <Heading size="xl" accessibilityRole="header" className="text-center text-success">
+            {t.done}
+          </Heading>
+          <Button label={t.scanAgain} onPress={reset} />
+        </VStack>
+      </Screen>
     );
   }
 
@@ -125,56 +138,53 @@ export default function Scan() {
     (decimal(price) === '' || decimal(weight) === '' || !Number.isFinite(Number(decimal(weight))));
 
   return (
-    <View style={wrapper}>
-      <Text style={{ fontSize: 18, marginBottom: 16 }}>
-        {t.recipient} : {shipment.recipient_name}
-      </Text>
-      {kind === 'none' ? (
-        <Text style={{ marginBottom: 16 }}>{t.nothingToDo}</Text>
-      ) : (
-        <>
-          {kind === 'pickup' && (
-            <>
-              <TextInput
-                value={price}
-                onChangeText={setPrice}
-                placeholder={t.price}
-                keyboardType="decimal-pad"
-                style={input}
-              />
-              <TextInput
-                value={weight}
-                onChangeText={setWeight}
-                placeholder={t.weight}
-                keyboardType="decimal-pad"
-                style={input}
-              />
-              {!sender_verified && (
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: verified }}
-                  onPress={() => setVerified((v) => !v)}
-                  style={{ marginBottom: 12 }}
-                >
-                  <View style={{ flexDirection: 'row' }}>
-                    <Text style={{ marginRight: 8 }}>{verified ? '☑' : '☐'}</Text>
+    <Screen>
+      <VStack space="lg">
+        <Card>
+          <Heading size="lg">
+            {t.recipient} : {shipment.recipient_name}
+          </Heading>
+        </Card>
+        {kind === 'none' ? (
+          <Text className="text-muted-foreground">{t.nothingToDo}</Text>
+        ) : (
+          <VStack>
+            {kind === 'pickup' && (
+              <>
+                <Field placeholder={t.price} value={price} onChangeText={setPrice} keyboardType="decimal-pad" />
+                <Field placeholder={t.weight} value={weight} onChangeText={setWeight} keyboardType="decimal-pad" />
+                {!sender_verified && (
+                  <Pressable
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: verified }}
+                    onPress={() => setVerified((v) => !v)}
+                    className="mb-4 min-h-11 flex-row items-center data-[active=true]:opacity-70"
+                  >
+                    <View
+                      className={`mr-3 h-6 w-6 items-center justify-center rounded border-2 ${
+                        verified ? 'border-primary bg-primary' : 'border-input bg-card'
+                      }`}
+                    >
+                      <Text className="text-sm font-bold text-primary-foreground">{verified ? '✓' : ''}</Text>
+                    </View>
                     <Text>{t.clientVerified}</Text>
-                  </View>
-                </Pressable>
-              )}
-            </>
-          )}
-          {action.isError && <Text style={formStyles.error}>{scanErrorMessage(action.error)}</Text>}
-          <Button
-            label={action.isPending ? t.sending : label}
-            onPress={confirm}
-            disabled={action.isPending || pickupInvalid}
-          />
-        </>
-      )}
-      <Pressable onPress={reset} style={{ marginTop: 16 }}>
-        <Text style={formStyles.link}>{t.scanAgain}</Text>
-      </Pressable>
-    </View>
+                  </Pressable>
+                )}
+              </>
+            )}
+            {action.isError && <FormError>{scanErrorMessage(action.error)}</FormError>}
+            <Button
+              label={action.isPending ? t.sending : label}
+              onPress={confirm}
+              disabled={action.isPending || pickupInvalid}
+              busy={action.isPending}
+            />
+          </VStack>
+        )}
+        <Pressable onPress={reset} accessibilityRole="button" className="min-h-11 items-center justify-center">
+          <Text className="font-medium text-primary">{t.scanAgain}</Text>
+        </Pressable>
+      </VStack>
+    </Screen>
   );
 }

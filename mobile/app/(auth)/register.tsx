@@ -1,10 +1,8 @@
-import { Link } from 'expo-router';
 import React, { useState } from 'react';
-import { Text } from 'react-native';
 
 import { ApiError } from '../../src/api/client';
 import { useAuth } from '../../src/auth/AuthContext';
-import { Button, Field, formStyles, Screen } from '../../src/auth/AuthForm';
+import { Button, Field, FormError, FormLink, Screen } from '../../src/auth/AuthForm';
 import fr from '../../src/i18n/fr';
 
 export default function Register() {
@@ -34,11 +32,9 @@ export default function Register() {
       <Field placeholder={fr.auth.name} value={name} onChangeText={setName} autoCapitalize="words" />
       <Field placeholder={fr.auth.email} value={email} onChangeText={setEmail} keyboardType="email-address" />
       <Field placeholder={fr.auth.password} value={password} onChangeText={setPassword} secureTextEntry />
-      {error && <Text style={formStyles.error}>{error}</Text>}
-      <Button label={fr.auth.register} onPress={submit} disabled={busy} />
-      <Link href="/(auth)/login" style={formStyles.link}>
-        <Text>{fr.auth.haveAccount}</Text>
-      </Link>
+      {error && <FormError>{error}</FormError>}
+      <Button label={fr.auth.register} onPress={submit} disabled={busy} busy={busy} />
+      <FormLink href="/(auth)/login">{fr.auth.haveAccount}</FormLink>
     </Screen>
   );
 }

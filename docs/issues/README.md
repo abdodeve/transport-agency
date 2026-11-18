@@ -29,5 +29,6 @@ Each issue has a `Status:` line (`todo` / `in progress` / `done`). Update it by 
 | 19 | Dummy test data for all tables | backend | 18 |
 | 20 | Destination-first shipment creation flow | backend + mobile | 19 |
 | 21 | Client home: list cities first | mobile | 20 |
+| 24 | Gluestack UI redesign and product identity | mobile | none |
 
 Suggested first sequence: 01 → 02 → 04 → 05 → 06 → 07 → 18 → 19 → 20 → 21 → the rest in numeric order (03 is cancelled; 12 needs 18).

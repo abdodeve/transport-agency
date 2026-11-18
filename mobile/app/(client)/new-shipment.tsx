@@ -1,13 +1,19 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { useAgencies } from '../../src/api/agencies';
 import { shipmentErrorMessage, useCreateShipment } from '../../src/api/shipments';
-import { Button, Field, formStyles } from '../../src/auth/AuthForm';
+import { Button, Field, FormError } from '../../src/auth/AuthForm';
+import { Heading } from '../../src/components/ui/heading';
+import { Text } from '../../src/components/ui/text';
+import { VStack } from '../../src/components/ui/vstack';
 import { formatDateFr } from '../../src/i18n/date';
 import fr from '../../src/i18n/fr';
+import { Autocomplete, OptionList } from '../../src/ui/Pickers';
+import { Screen } from '../../src/ui/Screen';
+import { ErrorState, LoadingState } from '../../src/ui/StateViews';
 
 const unique = (xs: string[]) => Array.from(new Set(xs));
 
@@ -17,31 +23,6 @@ const normalize = (text: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim();
-
-function Options({
-  label,
-  options,
-  selected,
-  onSelect,
-}: {
-  label: string;
-  options: { key: string; text: string }[];
-  selected: string | null;
-  onSelect: (key: string) => void;
-}) {
-  return (
-    <View style={{ marginBottom: 16 }}>
-      <Text style={{ fontSize: 16, fontWeight: '600', marginBottom: 6 }}>{label}</Text>
-      {options.map((o) => (
-        <Pressable key={o.key} onPress={() => onSelect(o.key)} accessibilityRole="button">
-          <Text style={{ paddingVertical: 8, fontWeight: o.key === selected ? '700' : '400' }}>
-            {o.text}
-          </Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
 
 export default function NewShipmentScreen() {
   const params = useLocalSearchParams<{
@@ -75,16 +56,22 @@ export default function NewShipmentScreen() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  if (all.isLoading) return <Text style={{ padding: 24 }}>{fr.agencies.loading}</Text>;
-  if (all.isError || !all.data) return <Text style={{ padding: 24 }}>{fr.agencies.error}</Text>;
+  if (all.isLoading) return <LoadingState message={fr.agencies.loading} />;
+  if (all.isError || !all.data) return <ErrorState message={fr.agencies.error} onRetry={() => all.refetch()} />;
 
   if (create.data) {
     return (
-      <View style={{ flex: 1, padding: 24, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: 24, marginBottom: 12 }}>{fr.shipment.successTitle}</Text>
-        <QRCode value={create.data.pickup_token} size={220} />
-        <Text style={{ marginTop: 16, textAlign: 'center' }}>{fr.shipment.successHint}</Text>
-      </View>
+      <Screen>
+        <VStack space="lg" className="items-center py-6">
+          <Heading size="2xl" accessibilityRole="header">
+            {fr.shipment.successTitle}
+          </Heading>
+          <View accessible accessibilityLabel={fr.shipments.qrAlt} className="rounded-xl bg-white p-4">
+            <QRCode value={create.data.pickup_token} size={220} />
+          </View>
+          <Text className="text-center text-muted-foreground">{fr.shipment.successHint}</Text>
+        </VStack>
+      </Screen>
     );
   }
 
@@ -160,246 +147,130 @@ export default function NewShipmentScreen() {
     setRouteId(null);
   };
 
-  return (
-    <ScrollView contentContainerStyle={{ padding: 24 }}>
-      <Text style={{ fontSize: 24, marginBottom: 16 }}>{fr.shipment.newShipment}</Text>
+  const clearAfterDest = () => {
+    setOriginQuery('');
+    setOriginCity(null);
+    setOriginSuggestionsOpen(true);
+    setAgencyQuery('');
+    setAgencySuggestionsOpen(true);
+    setAgencyId(null);
+    setOriginLoc(null);
+    setDestLoc(null);
+    setRouteId(null);
+  };
+  const clearAfterOrigin = () => {
+    setAgencyQuery('');
+    setAgencySuggestionsOpen(true);
+    setAgencyId(null);
+    setOriginLoc(null);
+    setDestLoc(null);
+    setRouteId(null);
+  };
 
+  return (
+    <Screen>
       {/* --- Destination city --- */}
-      <View style={{ marginBottom: 16 }}>
-        <Text style={{ fontSize: 16, fontWeight: '600', marginBottom: 6 }}>
-          {fr.shipment.destinationCity}
-        </Text>
-        {destinationCity ? (
-          <Pressable
-            onPress={() => {
-              setDestinationCity(null);
-              setCityQuery('');
-              setDestSuggestionsOpen(true);
-              setOriginQuery('');
-              setOriginCity(null);
-              setOriginSuggestionsOpen(true);
-              setAgencyQuery('');
-              setAgencySuggestionsOpen(true);
-              setAgencyId(null);
-              setOriginLoc(null);
-              setDestLoc(null);
-              setRouteId(null);
-            }}
-            accessibilityRole="button"
-          >
-            <Text style={{ paddingVertical: 10 }}>{destinationCity}</Text>
-          </Pressable>
-        ) : (
-          <>
-            <TextInput
-              testID="city-input"
-              value={cityQuery}
-              onChangeText={(t) => {
-                setCityQuery(t);
-                setDestSuggestionsOpen(true);
-              }}
-              placeholder={fr.shipment.searchCity}
-              autoCapitalize="none"
-              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12 }}
-            />
-            {destSuggestionsOpen && (
-              <View
-                testID="city-suggestions"
-                style={{
-                  borderWidth: 1,
-                  borderTopWidth: 0,
-                  borderColor: '#ccc',
-                  borderBottomLeftRadius: 8,
-                  borderBottomRightRadius: 8,
-                }}
-              >
-                {visibleDestCities.length === 0 ? (
-                  <Text style={{ padding: 12 }}>{fr.shipment.noCityFound}</Text>
-                ) : (
-                  visibleDestCities.map((c) => (
-                    <Pressable key={c} onPress={() => onPickDest(c)} accessibilityRole="button">
-                      <Text style={{ paddingVertical: 10, paddingHorizontal: 12 }}>{c}</Text>
-                    </Pressable>
-                  ))
-                )}
-              </View>
-            )}
-          </>
-        )}
-      </View>
+      <Autocomplete
+        label={fr.shipment.destinationCity}
+        selectedText={destinationCity}
+        onClear={() => {
+          setDestinationCity(null);
+          setCityQuery('');
+          setDestSuggestionsOpen(true);
+          clearAfterDest();
+        }}
+        query={cityQuery}
+        onQueryChange={(t) => {
+          setCityQuery(t);
+          setDestSuggestionsOpen(true);
+        }}
+        placeholder={fr.shipment.searchCity}
+        open={destSuggestionsOpen}
+        options={visibleDestCities.map((c) => ({ key: c, text: c }))}
+        emptyText={fr.shipment.noCityFound}
+        onPick={onPickDest}
+        inputTestID="city-input"
+        suggestionsTestID="city-suggestions"
+      />
 
       {/* --- Origin city --- */}
-      <View style={{ marginBottom: 16 }}>
-        <Text style={{ fontSize: 16, fontWeight: '600', marginBottom: 6 }}>
-          {fr.shipment.originCity}
-        </Text>
-        {originCity ? (
-          <Pressable
-            onPress={() => {
-              setOriginCity(null);
-              setOriginQuery('');
-              setOriginSuggestionsOpen(true);
-              setAgencyQuery('');
-              setAgencySuggestionsOpen(true);
-              setAgencyId(null);
-              setOriginLoc(null);
-              setDestLoc(null);
-              setRouteId(null);
-            }}
-            accessibilityRole="button"
-          >
-            <Text style={{ paddingVertical: 10 }}>{originCity}</Text>
-          </Pressable>
-        ) : (
-          <>
-            <TextInput
-              testID="origin-city-input"
-              value={originQuery}
-              onChangeText={setOriginQuery}
-              placeholder={fr.shipment.searchCity}
-              autoCapitalize="none"
-              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12 }}
-            />
-            {originSuggestionsOpen && (
-              <View
-                testID="origin-city-suggestions"
-                style={{
-                  borderWidth: 1,
-                  borderTopWidth: 0,
-                  borderColor: '#ccc',
-                  borderBottomLeftRadius: 8,
-                  borderBottomRightRadius: 8,
-                }}
-              >
-                {visibleOriginCities.length === 0 ? (
-                  <Text style={{ padding: 12 }}>{fr.shipment.noCityFound}</Text>
-                ) : (
-                  visibleOriginCities.map((c) => (
-                    <Pressable
-                      key={c}
-                      onPress={() => {
-                        setOriginCity(c);
-                        setOriginQuery(c);
-                        setOriginSuggestionsOpen(false);
-                        setAgencyQuery('');
-                        setAgencySuggestionsOpen(true);
-                        setAgencyId(null);
-                        setOriginLoc(null);
-                        setDestLoc(null);
-                        setRouteId(null);
-                      }}
-                      accessibilityRole="button"
-                    >
-                      <Text style={{ paddingVertical: 10, paddingHorizontal: 12 }}>{c}</Text>
-                    </Pressable>
-                  ))
-                )}
-              </View>
-            )}
-          </>
-        )}
-      </View>
+      <Autocomplete
+        label={fr.shipment.originCity}
+        selectedText={originCity}
+        onClear={() => {
+          setOriginCity(null);
+          setOriginQuery('');
+          setOriginSuggestionsOpen(true);
+          clearAfterOrigin();
+        }}
+        query={originQuery}
+        onQueryChange={setOriginQuery}
+        placeholder={fr.shipment.searchCity}
+        open={originSuggestionsOpen}
+        options={visibleOriginCities.map((c) => ({ key: c, text: c }))}
+        emptyText={fr.shipment.noCityFound}
+        onPick={(c) => {
+          setOriginCity(c);
+          setOriginQuery(c);
+          setOriginSuggestionsOpen(false);
+          clearAfterOrigin();
+        }}
+        inputTestID="origin-city-input"
+        suggestionsTestID="origin-city-suggestions"
+      />
 
       {/* --- Agency --- */}
-      <View style={{ marginBottom: 16 }}>
-        <Text style={{ fontSize: 16, fontWeight: '600', marginBottom: 6 }}>
-          {fr.shipment.agency}
-        </Text>
-        {agencyId ? (
-          <Pressable
-            onPress={() => {
-              setAgencyId(null);
-              setAgencyQuery('');
-              setAgencySuggestionsOpen(true);
-              setOriginLoc(null);
-              setDestLoc(null);
-              setRouteId(null);
-            }}
-            accessibilityRole="button"
-          >
-            <Text style={{ paddingVertical: 10 }}>{agencies.find((a) => String(a.id) === agencyId)?.name}</Text>
-          </Pressable>
-        ) : (
-          <>
-            <TextInput
-              testID="agency-input"
-              value={agencyQuery}
-              onChangeText={setAgencyQuery}
-              placeholder={fr.agencies.searchPlaceholder}
-              autoCapitalize="none"
-              style={{ borderWidth: 1, borderColor: '#ccc', borderRadius: 8, padding: 12 }}
-            />
-            {agencySuggestionsOpen && (
-              <View
-                testID="agency-suggestions"
-                style={{
-                  borderWidth: 1,
-                  borderTopWidth: 0,
-                  borderColor: '#ccc',
-                  borderBottomLeftRadius: 8,
-                  borderBottomRightRadius: 8,
-                }}
-              >
-                {visibleAgencies.length === 0 ? (
-                  <Text style={{ padding: 12 }}>{fr.agencies.empty}</Text>
-                ) : (
-                  visibleAgencies.map((a) => (
-                    <Pressable
-                      key={a.id}
-                      onPress={() => {
-                        setAgencyId(String(a.id));
-                        setAgencyQuery(a.name);
-                        setAgencySuggestionsOpen(false);
-                        setOriginLoc(null);
-                        setDestLoc(null);
-                        setRouteId(null);
-                      }}
-                      accessibilityRole="button"
-                    >
-                      <Text style={{ paddingVertical: 10, paddingHorizontal: 12 }}>{a.name}</Text>
-                    </Pressable>
-                  ))
-                )}
-              </View>
-            )}
-          </>
-        )}
-      </View>
+      <Autocomplete
+        label={fr.shipment.agency}
+        selectedText={agencyId ? (agencies.find((a) => String(a.id) === agencyId)?.name ?? null) : null}
+        onClear={() => {
+          setAgencyId(null);
+          setAgencyQuery('');
+          setAgencySuggestionsOpen(true);
+          setOriginLoc(null);
+          setDestLoc(null);
+          setRouteId(null);
+        }}
+        query={agencyQuery}
+        onQueryChange={setAgencyQuery}
+        placeholder={fr.agencies.searchPlaceholder}
+        open={agencySuggestionsOpen}
+        options={visibleAgencies.map((a) => ({ key: String(a.id), text: a.name }))}
+        emptyText={fr.agencies.empty}
+        onPick={(id) => {
+          const a = agencies.find((x) => String(x.id) === id);
+          setAgencyId(id);
+          setAgencyQuery(a?.name ?? '');
+          setAgencySuggestionsOpen(false);
+          setOriginLoc(null);
+          setDestLoc(null);
+          setRouteId(null);
+        }}
+        inputTestID="agency-input"
+        suggestionsTestID="agency-suggestions"
+      />
 
-      {/* --- Origin location --- */}
-      <Options
+      <OptionList
         label={fr.shipment.originLocation}
         options={originLocs.map((l) => ({ key: String(l.id), text: locText(l) }))}
         selected={originLoc}
         onSelect={setOriginLoc}
       />
-
-      {/* --- Destination location --- */}
-      <Options
+      <OptionList
         label={fr.shipment.destinationLocation}
         options={destLocs.map((l) => ({ key: String(l.id), text: locText(l) }))}
         selected={destLoc}
         onSelect={setDestLoc}
       />
-
-      {/* --- Departure date --- */}
-      <Options
+      <OptionList
         label={fr.shipment.departure}
-        options={routes.map((r) => ({
-          key: String(r.id),
-          text: formatDateFr(r.departure_date),
-        }))}
+        options={routes.map((r) => ({ key: String(r.id), text: formatDateFr(r.departure_date) }))}
         selected={routeId}
         onSelect={setRouteId}
       />
 
       {/* --- Recipient --- */}
-      <Field
-        placeholder={fr.shipment.recipientName}
-        value={name}
-        onChangeText={setName}
-        autoCapitalize="words"
-      />
+      <Field placeholder={fr.shipment.recipientName} value={name} onChangeText={setName} autoCapitalize="words" />
       <Field
         placeholder={fr.shipment.recipientPhone}
         value={phone}
@@ -412,12 +283,13 @@ export default function NewShipmentScreen() {
         onChangeText={setEmail}
         keyboardType="email-address"
       />
-      {error && <Text style={formStyles.error}>{error}</Text>}
+      {error && <FormError>{error}</FormError>}
       <Button
         label={create.isPending ? fr.shipment.sending : fr.shipment.submit}
         onPress={submit}
         disabled={!ready}
+        busy={create.isPending}
       />
-    </ScrollView>
+    </Screen>
   );
 }

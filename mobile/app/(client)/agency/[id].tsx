@@ -1,9 +1,17 @@
 import { Link, useLocalSearchParams } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
 
 import { useAgency } from '../../../src/api/agencies';
+import { Badge, BadgeText } from '../../../src/components/ui/badge';
+import { Card } from '../../../src/components/ui/card';
+import { Heading } from '../../../src/components/ui/heading';
+import { HStack } from '../../../src/components/ui/hstack';
+import { Pressable } from '../../../src/components/ui/pressable';
+import { Text } from '../../../src/components/ui/text';
+import { VStack } from '../../../src/components/ui/vstack';
 import { formatDateFr } from '../../../src/i18n/date';
 import fr from '../../../src/i18n/fr';
+import { Screen } from '../../../src/ui/Screen';
+import { EmptyState, ErrorState, LoadingState } from '../../../src/ui/StateViews';
 
 export default function AgencyScreen() {
   const { id, originCity, destCity } = useLocalSearchParams<{
@@ -11,42 +19,59 @@ export default function AgencyScreen() {
     originCity?: string;
     destCity?: string;
   }>();
-  const { data, isLoading, isError } = useAgency(Number(id));
+  const { data, isLoading, isError, refetch } = useAgency(Number(id));
 
-  if (isLoading) return <Text style={{ padding: 24 }}>{fr.agencies.loading}</Text>;
-  if (isError || !data) return <Text style={{ padding: 24 }}>{fr.agencies.error}</Text>;
+  if (isLoading) return <LoadingState message={fr.agencies.loading} />;
+  if (isError || !data) return <ErrorState message={fr.agencies.error} onRetry={() => refetch()} />;
 
   const relevantRoutes = data.routes.filter(
-    (r) =>
-      !originCity ||
-      !destCity ||
-      (r.origin_city === originCity && r.destination_city === destCity),
+    (r) => !originCity || !destCity || (r.origin_city === originCity && r.destination_city === destCity),
   );
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 24 }}>
-      <Text style={{ fontSize: 24, marginBottom: 16 }}>{data.name}</Text>
-      <Link
-        href={{
-          pathname: '/new-shipment',
-          params: { agencyId: data.id, originCity, destCity },
-        }}
-      >
-        <Text style={{ color: '#1a56db', marginBottom: 16 }}>{fr.shipment.startShipment}</Text>
-      </Link>
-      <Text style={{ fontSize: 18, marginBottom: 8 }}>{fr.agencies.products}</Text>
-      {data.accepted_products.map((p) => (
-        <Text key={p}>{p}</Text>
-      ))}
-      <Text style={{ fontSize: 18, marginTop: 16, marginBottom: 8 }}>{fr.agencies.routes}</Text>
-      {relevantRoutes.length === 0 && <Text>{fr.agencies.noRoutes}</Text>}
-      {relevantRoutes.map((r) => (
-        <View key={r.id} style={{ marginBottom: 12 }}>
-          <Text>{`${r.origin_city} → ${r.destination_city}`}</Text>
-          <Text>{`${fr.agencies.departure} : ${formatDateFr(r.departure_date)}`}</Text>
-          <Text>{`${fr.agencies.arrival} : ${formatDateFr(r.estimated_arrival_date)}`}</Text>
-        </View>
-      ))}
-    </ScrollView>
+    <Screen title={data.name}>
+      <VStack space="lg">
+        <Link
+          href={{ pathname: '/new-shipment', params: { agencyId: data.id, originCity, destCity } }}
+          asChild
+        >
+          <Pressable
+            accessibilityRole="link"
+            className="min-h-12 items-center justify-center rounded-md bg-primary px-4 data-[active=true]:opacity-90"
+          >
+            <Text className="font-semibold text-primary-foreground">{fr.shipment.startShipment}</Text>
+          </Pressable>
+        </Link>
+
+        <VStack space="sm">
+          <Heading size="md" accessibilityRole="header">
+            {fr.agencies.products}
+          </Heading>
+          <HStack space="sm" className="flex-wrap">
+            {data.accepted_products.map((p) => (
+              <Badge key={p} variant="secondary" className="px-3 py-1">
+                <BadgeText className="normal-case">{p}</BadgeText>
+              </Badge>
+            ))}
+          </HStack>
+        </VStack>
+
+        <VStack space="sm">
+          <Heading size="md" accessibilityRole="header">
+            {fr.agencies.routes}
+          </Heading>
+          {relevantRoutes.length === 0 && <EmptyState message={fr.agencies.noRoutes} />}
+          {relevantRoutes.map((r) => (
+            <Card key={r.id}>
+              <VStack space="xs">
+                <Text className="font-semibold">{`${r.origin_city} → ${r.destination_city}`}</Text>
+                <Text size="sm" className="text-muted-foreground">{`${fr.agencies.departure} : ${formatDateFr(r.departure_date)}`}</Text>
+                <Text size="sm" className="text-muted-foreground">{`${fr.agencies.arrival} : ${formatDateFr(r.estimated_arrival_date)}`}</Text>
+              </VStack>
+            </Card>
+          ))}
+        </VStack>
+      </VStack>
+    </Screen>
   );
 }

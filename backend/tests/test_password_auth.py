@@ -124,7 +124,7 @@ def test_seeded_pro_logs_in_with_seed_password(
 
     assert response.status_code == 200
     assert response.json()["user"]["role"] == "pro"
-    assert response.json()["user"]["location_id"] is not None
+    assert response.json()["user"]["location_ids"]
 
 
 def test_seed_gives_a_password_to_an_existing_pro_without_one(session: Session):

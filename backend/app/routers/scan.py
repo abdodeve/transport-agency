@@ -7,7 +7,7 @@ from app.db import get_session
 from app.deps import require_pro
 from app.models import Shipment, ShipmentStatus, User
 from app.schemas import ScanIn, ScanPreview, ShipmentOut
-from app.services import transitions
+from app.services import pros, transitions
 from app.services.notifier import Notifier, get_notifier
 from app.services.transitions import TransitionError
 
@@ -40,13 +40,13 @@ def _resolve(session: Session, token: str) -> tuple[Shipment, str]:
     return shipment, "none"
 
 
-def _check_location(pro: User, shipment: Shipment, action: str) -> None:
+def _check_location(session: Session, pro: User, shipment: Shipment, action: str) -> None:
     location = {
         "pickup": shipment.origin_location_id,
         "arrive": shipment.destination_location_id,
         "deliver": shipment.destination_location_id,
     }.get(action)
-    if location is not None and pro.location_id != location:
+    if location is not None and location not in pros.location_ids(session, pro):
         raise HTTPException(403, "Wrong location")
 
 
@@ -57,7 +57,7 @@ def preview(
     session: Session = Depends(get_session),
 ) -> ScanPreview:
     shipment, action = _resolve(session, token)
-    _check_location(pro, shipment, action)
+    _check_location(session, pro, shipment, action)
     sender = session.get(User, shipment.sender_id)
     return ScanPreview(
         action=action,

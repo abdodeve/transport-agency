@@ -60,7 +60,7 @@ const user = (over: object = {}) => ({
   phone: '+33612345678',
   role: 'client',
   identity_verified: false,
-  location_id: null,
+  location_ids: [],
   ...over,
 });
 
@@ -148,7 +148,7 @@ test('invalid phone shows French error from 422', async () => {
 
 test('pro user lands on pro home', async () => {
   store.token = 't';
-  mockApi({ 'GET /me': { status: 200, body: user({ role: 'pro', location_id: 3 }) } });
+  mockApi({ 'GET /me': { status: 200, body: user({ role: 'pro', location_ids: [3] }) } });
   await render(
     <AuthProvider>
       <AuthGate>

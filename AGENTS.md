@@ -33,7 +33,7 @@ These commands exist only once issues 01 and 02 are done.
 - Every shipment status change goes through `backend/app/services/transitions.py`; never set `status` elsewhere.
 - Statuses: `created, picked_up, in_transit, available_at_agency, delivered, cancelled`.
 - A parcel travels with one agency: origin and destination locations belong to the route's agency.
-- A pro belongs to exactly one `AgencyLocation`.
+- A pro is assigned to one or more `AgencyLocation`s through `UserLocation`.
 - Schema changes go through Alembic (batch mode, works on SQLite and Postgres). No `create_all` outside tests.
 - Login is email + password only (argon2 hashes, `POST /auth/register` for clients, pros seeded). No Google login, no dev-login.
 - Never commit secrets; use `.env` (see `.env.example`).

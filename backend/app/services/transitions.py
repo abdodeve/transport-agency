@@ -16,6 +16,7 @@ from app.models import (
     User,
     utcnow,
 )
+from app.services import pros
 from app.services.notifier import Notifier
 
 logger = logging.getLogger(__name__)
@@ -30,8 +31,8 @@ class TransitionError(Exception):
         self.detail = detail
 
 
-def _require_pro_at(pro: User, location_id: int) -> None:
-    if pro.role != Role.pro or pro.location_id != location_id:
+def _require_pro_at(session: Session, pro: User, location_id: int) -> None:
+    if pro.role != Role.pro or location_id not in pros.location_ids(session, pro):
         raise TransitionError(403, "Wrong role or location")
 
 
@@ -61,7 +62,7 @@ def pickup(
     client_verified: bool,
     today: date,
 ) -> Shipment:
-    _require_pro_at(pro, shipment.origin_location_id)
+    _require_pro_at(session, pro, shipment.origin_location_id)
     if shipment.status != ShipmentStatus.created:
         raise TransitionError(409, "Shipment already picked up")
     sender = session.get(User, shipment.sender_id)
@@ -99,7 +100,7 @@ def arrive(
     today: date,
     notifier: Notifier | None = None,
 ) -> Shipment:
-    _require_pro_at(pro, shipment.destination_location_id)
+    _require_pro_at(session, pro, shipment.destination_location_id)
     sync_in_transit(session, shipment, today, actor=pro)
     if shipment.status not in (ShipmentStatus.picked_up, ShipmentStatus.in_transit):
         raise TransitionError(409, "Shipment cannot arrive from this status")
@@ -134,7 +135,7 @@ def _notify_arrival(
 
 
 def deliver(session: Session, shipment: Shipment, pro: User) -> Shipment:
-    _require_pro_at(pro, shipment.destination_location_id)
+    _require_pro_at(session, pro, shipment.destination_location_id)
     if shipment.status != ShipmentStatus.available_at_agency:
         raise TransitionError(409, "Shipment is not available at the agency")
     _move(session, shipment, ShipmentStatus.delivered, pro)
@@ -148,7 +149,8 @@ def cancel(
 ) -> Shipment:
     is_sender = actor.id == shipment.sender_id
     is_origin_pro = (
-        actor.role == Role.pro and actor.location_id == shipment.origin_location_id
+        actor.role == Role.pro
+        and shipment.origin_location_id in pros.location_ids(session, actor)
     )
     if not (is_sender or is_origin_pro):
         raise TransitionError(403, "Not allowed to cancel")

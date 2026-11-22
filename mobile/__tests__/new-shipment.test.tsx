@@ -221,26 +221,58 @@ test('no matching agency shows the French empty message', async () => {
   expect(await screen.findByText(fr.agencies.empty)).toBeTruthy();
 });
 
-test('submit is disabled until recipient name and phone are filled', async () => {
+test('pressing submit on an empty form lists every missing field and does not post', async () => {
+  const fetchMock = mockApi(created);
+  await open();
+  await fireEvent.press(screen.getByText(fr.shipment.submit));
+
+  const missing = [
+    fr.shipment.agency,
+    fr.shipment.originLocation,
+    fr.shipment.destinationLocation,
+    fr.shipment.departure,
+    fr.shipment.recipientName,
+    fr.shipment.recipientPhone,
+  ].join(', ');
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    `Champs manquants : ${missing}.`,
+  );
+  expect(posts(fetchMock)).toHaveLength(0);
+});
+
+test('a recipient name made of spaces counts as missing', async () => {
   const fetchMock = mockApi(created);
   await open();
   await pickRoute();
-  const submit = () => screen.getByText(fr.shipment.submit);
-  const name = () => screen.getByPlaceholderText(fr.shipment.recipientName);
-  const phone = () => screen.getByPlaceholderText(fr.shipment.recipientPhone);
+  await fireEvent.changeText(screen.getByPlaceholderText(fr.shipment.recipientName), '   ');
+  await fireEvent.changeText(
+    screen.getByPlaceholderText(fr.shipment.recipientPhone),
+    '0612345678',
+  );
+  await fireEvent.press(screen.getByText(fr.shipment.submit));
 
-  expect(submit()).toBeDisabled();
-  await fireEvent.changeText(name(), 'Sara');
-  expect(submit()).toBeDisabled();
-  await fireEvent.changeText(name(), '  ');
-  await fireEvent.changeText(phone(), '0612345678');
-  expect(submit()).toBeDisabled();
-  await fireEvent.press(submit());
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    `Champs manquants : ${fr.shipment.recipientName}.`,
+  );
   expect(posts(fetchMock)).toHaveLength(0);
-  await fireEvent.changeText(name(), 'Sara');
-  expect(submit()).toBeEnabled();
-  await fireEvent.press(submit());
+});
+
+test('the missing-field message disappears once the form is complete', async () => {
+  const fetchMock = mockApi(created);
+  await open();
+  await fireEvent.press(screen.getByText(fr.shipment.submit));
+  expect(screen.getByRole('alert')).toBeTruthy();
+
+  await pickRoute();
+  await fireEvent.changeText(screen.getByPlaceholderText(fr.shipment.recipientName), 'Sara');
+  await fireEvent.changeText(
+    screen.getByPlaceholderText(fr.shipment.recipientPhone),
+    '0612345678',
+  );
+  await fireEvent.press(screen.getByText(fr.shipment.submit));
+
   await waitFor(() => expect(posts(fetchMock)).toHaveLength(1));
+  expect(screen.queryByRole('alert')).toBeNull();
 });
 
 test('submit sends the same ShipmentCreate payload', async () => {

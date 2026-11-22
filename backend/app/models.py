@@ -53,8 +53,12 @@ class User(SQLModel, table=True):
     phone: str | None = Field(default=None, index=True)
     role: Role = Role.client
     identity_verified: bool = False
-    location_id: int | None = Field(default=None, foreign_key="agencylocation.id")
     push_token: str | None = None
+
+
+class UserLocation(SQLModel, table=True):
+    user_id: int = Field(foreign_key="user.id", primary_key=True)
+    location_id: int = Field(foreign_key="agencylocation.id", primary_key=True, index=True)
 
 
 class Shipment(SQLModel, table=True):

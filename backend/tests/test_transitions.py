@@ -13,6 +13,7 @@ from app.models import (
     ShipmentEvent,
     ShipmentStatus,
     User,
+    UserLocation,
 )
 from app.services import transitions
 from app.services.transitions import TransitionError
@@ -40,19 +41,19 @@ class World:
         )
         self.sender = User(email="s@x.fr", role=Role.client)
         self.other_client = User(email="o@x.fr", role=Role.client)
-        self.origin_pro = User(
-            email="p1@x.fr", role=Role.pro, location_id=self.origin.id
-        )
-        self.dest_pro = User(
-            email="p2@x.fr", role=Role.pro, location_id=self.dest.id
-        )
-        self.wrong_pro = User(
-            email="p3@x.fr", role=Role.pro, location_id=self.other.id
-        )
+        self.origin_pro = User(email="p1@x.fr", role=Role.pro)
+        self.dest_pro = User(email="p2@x.fr", role=Role.pro)
+        self.wrong_pro = User(email="p3@x.fr", role=Role.pro)
         session.add_all(
             [route, self.sender, self.other_client, self.origin_pro,
              self.dest_pro, self.wrong_pro]
         )
+        session.commit()
+        session.add_all([
+            UserLocation(user_id=self.origin_pro.id, location_id=self.origin.id),
+            UserLocation(user_id=self.dest_pro.id, location_id=self.dest.id),
+            UserLocation(user_id=self.wrong_pro.id, location_id=self.other.id),
+        ])
         session.commit()
         self.shipment = Shipment(
             sender_id=self.sender.id,

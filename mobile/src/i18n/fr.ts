@@ -87,6 +87,7 @@ const fr = {
     successTitle: 'Colis enregistré',
     successHint: "Présentez ce QR code à l'agence pour le dépôt.",
     errors: {
+      missingFields: 'Champs manquants : ',
       phoneRequired: 'Renseignez votre numéro de téléphone avant d’envoyer un colis.',
       invalidRecipientPhone: 'Numéro de téléphone du destinataire invalide.',
       invalidRoute: 'Ce trajet ou ces points ne sont pas valides. Recommencez.',
@@ -96,8 +97,8 @@ const fr = {
     },
   },
   shipments: {
-    title: 'Mes colis 11',
-    myShipments: 'Mes colis 44',
+    title: 'Mes colis',
+    myShipments: 'Mes colis',
     sentTab: 'Envoyés',
     incomingTab: 'À recevoir',
     emptySent: "Vous n'avez envoyé aucun colis.",

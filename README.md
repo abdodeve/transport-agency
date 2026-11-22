@@ -34,7 +34,7 @@ cd backend
 uv sync
 uv run alembic upgrade head
 SEED_PRO_PASSWORD=choose-a-password uv run python -m app.seed
-uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uv run python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 Check: `http://localhost:8000/health` returns `{"status":"ok"}`. You can also copy `.env.example` to `backend/.env` and fill it in instead of passing variables inline. Seeded pros: `pro.paris@example.com` (Paris) and `pro.yaounde@example.com` (Yaoundé), both with `SEED_PRO_PASSWORD`.
 

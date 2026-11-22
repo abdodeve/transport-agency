@@ -4,7 +4,7 @@ from sqlmodel import Session, select
 
 from app.config import get_settings
 from app.db import get_engine
-from app.models import Agency, AgencyLocation, Role, Route, User
+from app.models import Agency, AgencyLocation, Role, Route, User, UserLocation
 from app.security import hash_password
 
 # agency name -> (accepted products, {city: address},
@@ -90,26 +90,32 @@ def seed(session: Session) -> None:
     session.flush()
 
     for email, (agency_name, city) in PROS.items():
-        existing = session.exec(select(User).where(User.email == email)).first()
-        if existing is not None:
-            if existing.password_hash is None:
-                existing.password_hash = hash_password(pro_password)
-                session.add(existing)
-            continue
         location = session.exec(
             select(AgencyLocation)
             .join(Agency, Agency.id == AgencyLocation.agency_id)
             .where(Agency.name == agency_name, AgencyLocation.city == city)
         ).one()
-        session.add(
-            User(
+        pro = session.exec(select(User).where(User.email == email)).first()
+        if pro is None:
+            pro = User(
                 email=email,
                 name=f"Pro {city}",
                 role=Role.pro,
-                location_id=location.id,
                 password_hash=hash_password(pro_password),
             )
-        )
+            session.add(pro)
+            session.flush()
+        elif pro.password_hash is None:
+            pro.password_hash = hash_password(pro_password)
+            session.add(pro)
+        assigned = session.exec(
+            select(UserLocation).where(
+                UserLocation.user_id == pro.id,
+                UserLocation.location_id == location.id,
+            )
+        ).first()
+        if assigned is None:
+            session.add(UserLocation(user_id=pro.id, location_id=location.id))
 
     session.commit()
 

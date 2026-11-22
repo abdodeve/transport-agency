@@ -4,7 +4,16 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.main import app
-from app.models import Agency, AgencyLocation, Role, Route, Shipment, ShipmentStatus, User
+from app.models import (
+    Agency,
+    AgencyLocation,
+    Role,
+    Route,
+    Shipment,
+    ShipmentStatus,
+    User,
+    UserLocation,
+)
 from app.security import create_token
 from app.services.notifier import get_notifier
 
@@ -47,8 +56,10 @@ def setup(session: Session):
         estimated_arrival_date=today + timedelta(days=8),
     )
     sender = User(email="s@x.fr", name="Alice", phone="+33611111111", role=Role.client)
-    dest_pro = User(email="p2@x.fr", role=Role.pro, location_id=dest.id)
+    dest_pro = User(email="p2@x.fr", role=Role.pro)
     session.add_all([route, sender, dest_pro])
+    session.commit()
+    session.add(UserLocation(user_id=dest_pro.id, location_id=dest.id))
     session.commit()
     return origin, dest, route, sender, dest_pro
 

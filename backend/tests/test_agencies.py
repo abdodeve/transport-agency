@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from app.models import Agency, AgencyLocation, Role, Route, User
+from app.models import Agency, AgencyLocation, Role, Route, User, UserLocation
 from app.security import create_token
 from app.seed import seed
 
@@ -144,10 +144,14 @@ def test_seed_creates_two_pros_each_with_a_location(session: Session):
     seed(session)
 
     pros = session.exec(select(User).where(User.role == Role.pro)).all()
+    assignments = {
+        row.user_id: row.location_id
+        for row in session.exec(select(UserLocation)).all()
+    }
 
     assert len(pros) == 2
-    assert all(pro.location_id is not None for pro in pros)
-    cities = {session.get(AgencyLocation, pro.location_id).city for pro in pros}
+    assert all(pro.id in assignments for pro in pros)
+    cities = {session.get(AgencyLocation, assignments[pro.id]).city for pro in pros}
     assert len(cities) == 2
 
 

@@ -12,6 +12,7 @@ from app.models import (
     ShipmentEvent,
     ShipmentStatus,
     User,
+    UserLocation,
 )
 from app.security import create_token
 
@@ -40,10 +41,16 @@ class World:
             estimated_arrival_date=today + timedelta(days=8),
         )
         self.sender = User(email="s@x.fr", role=Role.client)
-        self.origin_pro = User(email="p1@x.fr", role=Role.pro, location_id=self.origin.id)
-        self.dest_pro = User(email="p2@x.fr", role=Role.pro, location_id=self.dest.id)
-        self.wrong_pro = User(email="p3@x.fr", role=Role.pro, location_id=self.other.id)
+        self.origin_pro = User(email="p1@x.fr", role=Role.pro)
+        self.dest_pro = User(email="p2@x.fr", role=Role.pro)
+        self.wrong_pro = User(email="p3@x.fr", role=Role.pro)
         session.add_all([route, self.sender, self.origin_pro, self.dest_pro, self.wrong_pro])
+        session.commit()
+        session.add_all([
+            UserLocation(user_id=self.origin_pro.id, location_id=self.origin.id),
+            UserLocation(user_id=self.dest_pro.id, location_id=self.dest.id),
+            UserLocation(user_id=self.wrong_pro.id, location_id=self.other.id),
+        ])
         session.commit()
         self.shipment = Shipment(
             sender_id=self.sender.id,
@@ -169,3 +176,35 @@ def test_preview_exposes_sender_verified_flag(client: TestClient, session: Sessi
     session.commit()
     r = client.get("/scan/pickup-tok", headers=auth(w.origin_pro))
     assert r.json()["sender_verified"] is True
+
+
+def test_pro_assigned_to_both_locations_can_pickup_then_arrive(
+    client: TestClient, session: Session
+):
+    w = World(session)
+    both = User(email="both@x.fr", role=Role.pro)
+    session.add(both)
+    session.commit()
+    session.add_all([
+        UserLocation(user_id=both.id, location_id=w.origin.id),
+        UserLocation(user_id=both.id, location_id=w.dest.id),
+    ])
+    session.commit()
+
+    assert client.post("/scan/pickup-tok", json=PICKUP, headers=auth(both)).status_code == 200
+    assert client.get("/scan/pickup-tok", headers=auth(both)).json()["action"] == "arrive"
+    assert client.post("/scan/pickup-tok", json={}, headers=auth(both)).status_code == 200
+
+    session.refresh(w.shipment)
+    handover = w.shipment.handover_token
+    assert client.get(f"/scan/{handover}", headers=auth(both)).json()["action"] == "deliver"
+    assert client.post(f"/scan/{handover}", json={}, headers=auth(both)).status_code == 200
+
+
+def test_pro_with_no_location_gets_403(client: TestClient, session: Session):
+    World(session)
+    nobody = User(email="nobody@x.fr", role=Role.pro)
+    session.add(nobody)
+    session.commit()
+
+    assert client.get("/scan/pickup-tok", headers=auth(nobody)).status_code == 403

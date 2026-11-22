@@ -156,13 +156,21 @@ def seed_dummy(session: Session) -> None:
         for r in session.exec(select(Route)).all()
     }
 
-    # Location lookup: city -> location_id
+    # Location lookup: (agency, city) -> location_id
     from app.models import AgencyLocation
 
-    location_ids: dict[str, int] = {
-        loc.city: loc.id  # type: ignore[assignment]
-        for loc in session.exec(select(AgencyLocation)).all()
+    location_ids: dict[tuple[int, str], int] = {
+        (location.agency_id, location.city): location.id
+        for location in session.exec(select(AgencyLocation)).all()
     }
+
+    def loc(city: str, route: Route) -> int:
+        return location_ids[(route.agency_id, city)]
+
+    marseille_dakar = routes["Marseille->Dakar"]
+    lyon_yaounde = routes["Lyon->Yaoundé"]
+    paris_douala = routes["Paris->Douala"]
+    paris_yaounde = routes["Paris->Yaoundé"]
 
     # -- Create client users --------------------------------------------------
 
@@ -192,20 +200,20 @@ def seed_dummy(session: Session) -> None:
     # 1. created — no events yet
     _make_shipment(
         session, sophie, "Marie Koffi", "+33633445566",
-        routes["Marseille->Dakar"],
+        marseille_dakar,
         ShipmentStatus.created,
-        origin_location_id=location_ids["Marseille"],
-        destination_location_id=location_ids["Dakar"],
+        origin_location_id=loc("Marseille", marseille_dakar),
+        destination_location_id=loc("Dakar", marseille_dakar),
         events=None,
     )
 
     # 2. picked_up
     _make_shipment(
         session, sophie, "Jean Nkoudou", "+33644556677",
-        routes["Lyon->Yaoundé"],
+        lyon_yaounde,
         ShipmentStatus.picked_up,
-        origin_location_id=location_ids["Lyon"],
-        destination_location_id=location_ids["Yaoundé"],
+        origin_location_id=loc("Lyon", lyon_yaounde),
+        destination_location_id=loc("Yaoundé", lyon_yaounde),
         events=[
             (None, ShipmentStatus.created, pro_paris),
             (ShipmentStatus.created, ShipmentStatus.picked_up, pro_paris),
@@ -215,10 +223,10 @@ def seed_dummy(session: Session) -> None:
     # 3. in_transit
     _make_shipment(
         session, lucas, "Marie Koffi", "+33633445566",
-        routes["Paris->Douala"],
+        paris_douala,
         ShipmentStatus.in_transit,
-        origin_location_id=location_ids["Paris"],
-        destination_location_id=location_ids["Douala"],
+        origin_location_id=loc("Paris", paris_douala),
+        destination_location_id=loc("Douala", paris_douala),
         events=[
             (None, ShipmentStatus.created, pro_paris),
             (ShipmentStatus.created, ShipmentStatus.picked_up, pro_paris),
@@ -229,10 +237,10 @@ def seed_dummy(session: Session) -> None:
     # 4. available_at_agency
     _make_shipment(
         session, sophie, "Jean Nkoudou", "+33644556677",
-        routes["Paris->Yaoundé"],
+        paris_yaounde,
         ShipmentStatus.available_at_agency,
-        origin_location_id=location_ids["Paris"],
-        destination_location_id=location_ids["Yaoundé"],
+        origin_location_id=loc("Paris", paris_yaounde),
+        destination_location_id=loc("Yaoundé", paris_yaounde),
         events=[
             (None, ShipmentStatus.created, pro_paris),
             (ShipmentStatus.created, ShipmentStatus.picked_up, pro_paris),
@@ -244,10 +252,10 @@ def seed_dummy(session: Session) -> None:
     # 5. delivered — full event chain
     _make_shipment(
         session, lucas, "Marie Koffi", "+33633445566",
-        routes["Lyon->Yaoundé"],
+        lyon_yaounde,
         ShipmentStatus.delivered,
-        origin_location_id=location_ids["Lyon"],
-        destination_location_id=location_ids["Yaoundé"],
+        origin_location_id=loc("Lyon", lyon_yaounde),
+        destination_location_id=loc("Yaoundé", lyon_yaounde),
         events=[
             (None, ShipmentStatus.created, pro_paris),
             (ShipmentStatus.created, ShipmentStatus.picked_up, pro_paris),
@@ -260,10 +268,10 @@ def seed_dummy(session: Session) -> None:
     # 6. cancelled — by pro while in created
     _make_shipment(
         session, sophie, "Jean Nkoudou", "+33644556677",
-        routes["Marseille->Dakar"],
+        marseille_dakar,
         ShipmentStatus.cancelled,
-        origin_location_id=location_ids["Marseille"],
-        destination_location_id=location_ids["Dakar"],
+        origin_location_id=loc("Marseille", marseille_dakar),
+        destination_location_id=loc("Dakar", marseille_dakar),
         events=[
             (None, ShipmentStatus.created, pro_paris),
             (ShipmentStatus.created, ShipmentStatus.cancelled, pro_paris),

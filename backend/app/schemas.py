@@ -14,7 +14,7 @@ class UserOut(BaseModel):
     phone: str | None
     role: Role
     identity_verified: bool
-    location_id: int | None
+    location_ids: list[int]
 
 
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"

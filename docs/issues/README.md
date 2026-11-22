@@ -30,5 +30,7 @@ Each issue has a `Status:` line (`todo` / `in progress` / `done`). Update it by 
 | 20 | Destination-first shipment creation flow | backend + mobile | 19 |
 | 21 | Client home: list cities first | mobile | 20 |
 | 24 | Gluestack UI redesign and product identity | mobile | none |
+| 25 | Keyboard hides focused form inputs on Android | mobile | none |
+| 26 | Multi-location pros | backend | 04, 09, 10 |
 
 Suggested first sequence: 01 → 02 → 04 → 05 → 06 → 07 → 18 → 19 → 20 → 21 → the rest in numeric order (03 is cancelled; 12 needs 18).

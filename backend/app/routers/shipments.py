@@ -11,7 +11,7 @@ from app.deps import current_user
 from app.models import AgencyLocation, Role, Route, Shipment, User
 from app.phone import normalize_phone
 from app.schemas import OwnerShipmentOut, ShipmentCreate, ShipmentOut
-from app.services import transitions
+from app.services import pros, transitions
 from app.services.notifier import Notifier, get_notifier
 from app.services.transitions import TransitionError
 
@@ -38,12 +38,10 @@ def _view(shipment: Shipment, user: User) -> dict:
     return data
 
 
-def _is_involved(shipment: Shipment, user: User) -> bool:
+def _is_involved(session: Session, shipment: Shipment, user: User) -> bool:
     if user.role == Role.pro:
-        return user.location_id in (
-            shipment.origin_location_id,
-            shipment.destination_location_id,
-        )
+        ids = pros.location_ids(session, user)
+        return shipment.origin_location_id in ids or shipment.destination_location_id in ids
     return user.id == shipment.sender_id or (
         user.phone is not None and user.phone == shipment.recipient_phone
     )
@@ -119,10 +117,13 @@ def list_shipments(
     session: Session = Depends(get_session),
 ) -> list[dict]:
     if user.role == Role.pro:
+        ids = pros.location_ids(session, user)
+        if not ids:
+            return []
         query = select(Shipment).where(
             or_(
-                Shipment.origin_location_id == user.location_id,
-                Shipment.destination_location_id == user.location_id,
+                Shipment.origin_location_id.in_(ids),
+                Shipment.destination_location_id.in_(ids),
             )
         )
     elif role == "sent":
@@ -139,7 +140,7 @@ def _load_for(session: Session, shipment_id: int, user: User) -> Shipment:
     shipment = session.get(Shipment, shipment_id)
     if shipment is None:
         raise HTTPException(404, "Shipment not found")
-    if not _is_involved(shipment, user):
+    if not _is_involved(session, shipment, user):
         raise HTTPException(403, "Not allowed")
     return shipment
 

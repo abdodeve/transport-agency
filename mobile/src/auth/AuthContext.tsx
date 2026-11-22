@@ -14,7 +14,7 @@ export type User = {
   phone: string | null;
   role: 'client' | 'pro';
   identity_verified: boolean;
-  location_id: number | null;
+  location_ids: number[];
 };
 
 type TokenOut = { access_token: string; user: User };

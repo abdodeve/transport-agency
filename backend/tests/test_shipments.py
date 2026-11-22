@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
-from app.models import Agency, AgencyLocation, Role, Route, ShipmentStatus, User
+from app.models import Agency, AgencyLocation, Role, Route, ShipmentStatus, User, UserLocation
 from app.security import create_token
 
 
@@ -43,13 +43,19 @@ class World:
         self.recipient = User(email="r@x.fr", role=Role.client, phone="+33612345678")
         self.stranger = User(email="z@x.fr", role=Role.client, phone="+33655667788")
         self.no_phone = User(email="n@x.fr", role=Role.client)
-        self.origin_pro = User(email="p1@x.fr", role=Role.pro, location_id=self.origin.id)
-        self.dest_pro = User(email="p2@x.fr", role=Role.pro, location_id=self.dest.id)
-        self.lyon_pro = User(email="p3@x.fr", role=Role.pro, location_id=self.lyon.id)
+        self.origin_pro = User(email="p1@x.fr", role=Role.pro)
+        self.dest_pro = User(email="p2@x.fr", role=Role.pro)
+        self.lyon_pro = User(email="p3@x.fr", role=Role.pro)
         session.add_all(
             [self.route, self.past_route, self.sender, self.recipient, self.stranger,
              self.no_phone, self.origin_pro, self.dest_pro, self.lyon_pro]
         )
+        session.commit()
+        session.add_all([
+            UserLocation(user_id=self.origin_pro.id, location_id=self.origin.id),
+            UserLocation(user_id=self.dest_pro.id, location_id=self.dest.id),
+            UserLocation(user_id=self.lyon_pro.id, location_id=self.lyon.id),
+        ])
         session.commit()
 
     def body(self, **over):
@@ -222,3 +228,36 @@ def test_cancel_after_pickup_returns_409(client: TestClient, session: Session):
     transitions.pickup(session, s, w.origin_pro, 10, 1.0, True, datetime.now(UTC).date())
     r = client.post(f"/shipments/{sid}/cancel", headers=auth(w.sender))
     assert r.status_code == 409
+
+
+def test_pro_assigned_to_two_locations_sees_shipments_for_both(
+    client: TestClient, session: Session
+):
+    w = World(session)
+    both = User(email="both@x.fr", role=Role.pro)
+    session.add(both)
+    session.commit()
+    session.add_all([
+        UserLocation(user_id=both.id, location_id=w.origin.id),
+        UserLocation(user_id=both.id, location_id=w.dest.id),
+    ])
+    session.commit()
+    w.create(client)
+
+    assert len(client.get("/shipments", headers=auth(both)).json()) == 1
+
+
+def test_origin_pro_can_cancel_created_shipment(client: TestClient, session: Session):
+    w = World(session)
+    sid = w.create(client).json()["id"]
+
+    assert client.post(f"/shipments/{sid}/cancel", headers=auth(w.origin_pro)).status_code == 200
+
+
+def test_destination_pro_cannot_cancel_created_shipment(
+    client: TestClient, session: Session
+):
+    w = World(session)
+    sid = w.create(client).json()["id"]
+
+    assert client.post(f"/shipments/{sid}/cancel", headers=auth(w.dest_pro)).status_code == 403

@@ -105,17 +105,24 @@ export default function NewShipmentScreen() {
   const routes = agency ? agency.routes : [];
   const locText = (l: { city: string; address: string }) => `${l.city} — ${l.address}`;
 
-  const ready =
-    agency !== undefined &&
-    originLoc !== null &&
-    destLoc !== null &&
-    routeId !== null &&
-    name.trim() !== '' &&
-    phone.trim() !== '' &&
-    !create.isPending;
+  const missingFields = () => {
+    const labels: string[] = [];
+    if (agency === undefined) labels.push(fr.shipment.agency);
+    if (originLoc === null) labels.push(fr.shipment.originLocation);
+    if (destLoc === null) labels.push(fr.shipment.destinationLocation);
+    if (routeId === null) labels.push(fr.shipment.departure);
+    if (name.trim() === '') labels.push(fr.shipment.recipientName);
+    if (phone.trim() === '') labels.push(fr.shipment.recipientPhone);
+    return labels;
+  };
 
   const submit = async () => {
-    if (!originLoc || !destLoc || !routeId) return;
+    if (create.isPending) return;
+    const missing = missingFields();
+    if (missing.length > 0 || !originLoc || !destLoc || !routeId) {
+      setError(`${fr.shipment.errors.missingFields}${missing.join(', ')}.`);
+      return;
+    }
     setError(null);
     try {
       await create.mutateAsync({
@@ -287,7 +294,6 @@ export default function NewShipmentScreen() {
       <Button
         label={create.isPending ? fr.shipment.sending : fr.shipment.submit}
         onPress={submit}
-        disabled={!ready}
         busy={create.isPending}
       />
     </Screen>

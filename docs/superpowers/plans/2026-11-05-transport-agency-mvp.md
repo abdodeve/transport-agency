@@ -76,7 +76,7 @@
 - Create: `backend/app/models.py`, `backend/alembic/versions/0001_initial.py`, `backend/tests/conftest.py`, `backend/tests/test_models.py`
 
 **Interfaces:**
-- Produces enums `Role(client, pro)`, `ShipmentStatus` (values per constraints). SQLModel tables: `Agency(id, name, accepted_products: str)`; `AgencyLocation(id, agency_id, city, address)`; `Route(id, agency_id, origin_city, destination_city, departure_date: date, estimated_arrival_date: date)`; `User(id, email unique, password_hash: str|None, name, phone: str|None, role: Role, identity_verified: bool=False, location_id: int|None, push_token: str|None)`; `Shipment(id, sender_id, recipient_name, recipient_phone, recipient_email|None, origin_location_id, destination_location_id, route_id, status, price: Decimal|None, weight_kg: float|None, pickup_token unique, handover_token unique|None, created_at)`; `ShipmentEvent(id, shipment_id, from_status|None, to_status, actor_id, at: datetime)`.
+- Produces enums `Role(client, pro)`, `ShipmentStatus` (values per constraints). SQLModel tables: `Agency(id, name, accepted_products: str)`; `AgencyLocation(id, agency_id, city, address)`; `Route(id, agency_id, origin_city, destination_city, departure_date: date, estimated_arrival_date: date)`; `User(id, email unique, password_hash: str|None, name, phone: str|None, role: Role, identity_verified: bool=False, push_token: str|None)`; `UserLocation(user_id, location_id)`; `Shipment(id, sender_id, recipient_name, recipient_phone, recipient_email|None, origin_location_id, destination_location_id, route_id, status, price: Decimal|None, weight_kg: float|None, pickup_token unique, handover_token unique|None, created_at)`; `ShipmentEvent(id, shipment_id, from_status|None, to_status, actor_id, at: datetime)`.
 - `conftest.py` fixtures: `session` (in-memory SQLite, tables created for tests only) and `client` (`TestClient` with `get_session` overridden).
 
 - [ ] **Step 1: Write failing test** `test_shipment_roundtrip`: insert agency, two locations, route, client user, shipment; reload shipment and assert `status == ShipmentStatus.created` and `pickup_token` persisted.
@@ -143,7 +143,7 @@
 
 **Interfaces:**
 - Consumes: `normalize_phone`, `sync_in_transit`, `cancel`.
-- Produces: `POST /shipments {origin_location_id, destination_location_id, route_id, recipient_name, recipient_phone, recipient_email?} -> ShipmentOut` (client role, requires user phone set; 422 if both locations are not of `route.agency_id`, cities don't match the route, departure date in the past, or invalid phone/email); `GET /shipments?role=sent|incoming` (client: sent = own; incoming = `recipient_phone == user.phone`; includes `pickup_token` only for the sender and `handover_token` only for the recipient when it exists; pro: shipments whose origin or destination is the pro's location); `GET /shipments/{id}` (sender, recipient or pro of an involved location, else 403); `POST /shipments/{id}/cancel -> ShipmentOut`. `ShipmentOut` exposes status after `sync_in_transit`.
+- Produces: `POST /shipments {origin_location_id, destination_location_id, route_id, recipient_name, recipient_phone, recipient_email?} -> ShipmentOut` (client role, requires user phone set; 422 if both locations are not of `route.agency_id`, cities don't match the route, departure date in the past, or invalid phone/email); `GET /shipments?role=sent|incoming` (client: sent = own; incoming = `recipient_phone == user.phone`; includes `pickup_token` only for the sender and `handover_token` only for the recipient when it exists; pro: shipments whose origin or destination is one of the pro's locations); `GET /shipments/{id}` (sender, recipient or pro of an involved location, else 403); `POST /shipments/{id}/cancel -> ShipmentOut`. `ShipmentOut` exposes status after `sync_in_transit`.
 
 - [ ] **Step 1: Write failing tests:** `create shipment returns pickup_token and status created`; `locations from different agencies return 422`; `route cities mismatch returns 422`; `past departure returns 422`; `recipient phone typed as 06 12 34 56 78 appears in incoming list of user registered as +33612345678` (Review Focus 1); `recipient cannot see pickup_token`; `sender sees own shipment with status in_transit after departure date`; `sender equals recipient sees it in both lists`; `unrelated client gets 403`; `cancel after pickup returns 409`.
 - [ ] **Step 2: Run** — FAIL. **Step 3: Implement.** **Step 4: Run** — PASS. Commit.
@@ -186,7 +186,7 @@
 **Interfaces:**
 - Produces: `useCreateShipment()` mutation; screen flow per spec: origin city → origin location → destination city (only cities the agency's routes reach) → location → departure → recipient name, phone, optional email → submit; on success shows `react-native-qrcode-svg` encoding `pickup_token`.
 
-- [ ] **Step 1: Write failing tests:** `destination cities are limited to the chosen agency's routes`; `submit is disabled until recipient name and phone are filled`; `success screen renders QR with the pickup token` (mock QR component, assert `value` prop).
+- [ ] **Step 1: Write failing tests:** `destination cities are limited to the chosen agency's routes`; `pressing submit on an incomplete form stays enabled, lists the missing fields in French and does not post`; `success screen renders QR with the pickup token` (mock QR component, assert `value` prop).
 - [ ] **Step 2–4:** run (FAIL), implement, run (PASS). Commit.
 
 ### Task 15: Mobile shipment lists and handover QR (client)
@@ -201,7 +201,7 @@
 **Files:** Create `mobile/app/(pro)/index.tsx`, `mobile/app/(pro)/scan.tsx`, `mobile/src/api/scan.ts`, `mobile/__tests__/scan.test.tsx`
 
 **Interfaces:**
-- Produces: `useScanPreview(token)` / `useScanAction()` over `GET/POST /scan/{token}`; the scan screen reads a QR with `expo-camera`, calls preview, then shows: pickup form (price, kg, "client vérifié" checkbox shown only when the sender is not verified), or a confirm button for arrival / handover. The pro home lists shipments of the assigned location.
+- Produces: `useScanPreview(token)` / `useScanAction()` over `GET/POST /scan/{token}`; the scan screen reads a QR with `expo-camera`, calls preview, then shows: pickup form (price, kg, "client vérifié" checkbox shown only when the sender is not verified), or a confirm button for arrival / handover. The pro home lists shipments of the pro's assigned locations.
 
 - [ ] **Step 1: Write failing tests:** `camera permission denied shows French message and a retry button` (Review Focus 5); `scanned pickup token shows price and kg form`; `verified checkbox hidden when sender already verified`; `arrive action shows confirm button only`; `404 on unknown token shows French error and allows rescanning`.
 - [ ] **Step 2–4:** run (FAIL), implement (mock `expo-camera`), run (PASS). Commit.
@@ -253,3 +253,12 @@
 - [ ] **Step 1: Write failing tests:** `client home lists served cities and not agencies`; `typing filters cities ignoring case and accents`; `tapping a city lists the agencies that serve it`; `changing the city returns to the city list`; `a city without agencies shows the French empty state`.
 - [ ] **Step 2: Run** `cd mobile && npx jest __tests__/agencies.test.tsx` — FAIL.
 - [ ] **Step 3: Implement** the city-first home and French strings. **Step 4: Run** `npx jest && npx tsc --noEmit` — PASS.
+
+### Task 26: Multi-location pros
+
+**Files:** Modify `backend/app/models.py`, `backend/app/services/pros.py`, `backend/app/services/transitions.py`, `backend/app/routers/scan.py`, `backend/app/routers/shipments.py`, `backend/app/schemas.py`, `backend/app/routers/auth.py`, `backend/app/seed.py`, `backend/app/seed_dummy.py`, `mobile/src/auth/AuthContext.tsx`; Create `backend/app/assign_pro.py`, `backend/alembic/versions/0003_user_locations.py`, `backend/tests/test_pros.py`, `backend/tests/test_assign_pro.py`, `backend/tests/test_seed_dummy.py`
+
+**Interfaces:**
+- Produces: `UserLocation(user_id, location_id)` composite PK; `pros.location_ids(session, user) -> set[int]`; `UserOut.location_ids: list[int]`; `assign_pro.assign(session, email, *, all_locations, location_ids) -> int`; CLI `python -m app.assign_pro <email> --all`.
+
+- [ ] **Step 1–5:** TDD the model, helper, authorization call sites, seed, migration and CLI. **Step 6:** run `uv run python -m pytest` and `uv run ruff check .`, then `npx jest --runInBand` and `npx tsc --noEmit` — PASS. **Step 7:** run `uv run python -m alembic upgrade head` and `uv run python -m app.assign_pro pro@pro.com --all`.

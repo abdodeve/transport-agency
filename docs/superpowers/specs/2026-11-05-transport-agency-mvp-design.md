@@ -30,11 +30,11 @@ Anything that makes the app heavier than the flow needs: microservices, queues/s
 ## Roles and identity
 - Login is **email + password** (decision changed from Google login; see issue 18). The backend verifies the password (argon2 hash) and issues its own JWT carrying the role. Clients self-register with email, password and name. There is no password reset and no email verification in the MVP.
 - The **phone number** is the identity key for linking parcels to people. After the first login, the app asks the user once for their phone number. Phone numbers are not verified (no OTP); this is an accepted MVP risk: someone could register a number they do not own and see parcels addressed to it. Handover still requires the recipient's QR code.
-- **Pros** are pre-registered by a seed script (by email, with an initial password taken from config). They cannot self-register: registering with a seeded pro's email is refused. A pro belongs to exactly **one assigned agency location**.
+- **Pros** are pre-registered by a seed script (by email, with an initial password taken from config). They cannot self-register: registering with a seeded pro's email is refused. A pro is assigned to **one or more agency locations**.
 - There is no dev-only login bypass: tests create users and tokens directly, and local work uses the seeded accounts.
 
 ## Data model (outline)
-- `Agency`; `AgencyLocation` (agency + city + address); a pro is assigned to one `AgencyLocation`.
+- `Agency`; `AgencyLocation` (agency + city + address); a pro is assigned to one or more `AgencyLocation` rows via `UserLocation`.
 - `Route`: per agency, origin city → destination city, with departure date and estimated arrival date; also the accepted product types for the agency. Shown to senders when choosing an agency.
 - `User` (email, password hash, name, phone, role, `identity_verified` flag for clients).
 - `Shipment`: sender, recipient name, recipient phone (required), recipient email (optional, used only for the invite), origin location, destination location, route/departure, status, price, weight (kg), tokens for pickup QR and handover QR.
@@ -51,7 +51,7 @@ Statuses: `created → picked_up → in_transit → available_at_agency → deli
 5. **Handover** (pro at the destination location): scans the recipient's QR, hands over the parcel. Status → `delivered`.
 6. **Cancel**: the sender may cancel only while `created`; a pro may cancel until the pickup is validated. Status → `cancelled`.
 
-All transitions go through one service function that enforces allowed order and who may perform each step (including that a pro may only act at their assigned location).
+All transitions go through one service function that enforces allowed order and who may perform each step (including that a pro may only act at one of their assigned locations).
 
 ## Recipient linking
 A shipment is linked to the recipient by phone number. If the recipient has no account, an invite email is sent (when an email was given). When someone registers with that phone number, the shipment appears in their list. Pickup QR is shown to the sender; handover QR is shown to the recipient once the parcel is available.
@@ -59,16 +59,16 @@ A shipment is linked to the recipient by phone number. If the recipient has no a
 ## Screens (outline)
 - Auth: email + password login, client registration, phone-number step.
 - Client: agency search (text, by city) and agency info (accepted products, routes with departure and arrival dates); create shipment; my sent shipments; my incoming parcels with status and handover QR.
-- Pro: scanner with context-dependent action (pickup form with price/kg/verified; arrival; handover); list of shipments for the assigned location.
+- Pro: scanner with context-dependent action (pickup form with price/kg/verified; arrival; handover); list of shipments for their assigned locations.
 
 ## Additional decisions (builder's calls, from design review)
-- **QR tokens**: two separate opaque tokens per shipment. The pickup token is shown to the sender and is valid for the pickup scan only (and pro cancel). The handover token is created on arrival and shown to the recipient. The scan endpoint infers the action from the shipment's current status plus the pro's assigned location; the pro does not choose it. The arrival scan identifies the parcel by the pickup token, but only a pro at the destination location can trigger it.
+- **QR tokens**: two separate opaque tokens per shipment. The pickup token is shown to the sender and is valid for the pickup scan only (and pro cancel). The handover token is created on arrival and shown to the recipient. The scan endpoint infers the action from the shipment's current status plus the pro's assigned locations; the pro does not choose it. The arrival scan identifies the parcel by the pickup token, but only a pro at the destination location can trigger it.
 - **Late pickup**: pickup after the departure date is accepted; the shipment moves to `picked_up` then immediately counts as `in_transit`, with both events logged.
 - **Dates**: departure and arrival are calendar dates, compared in UTC.
 - **Visibility**: a recipient sees a parcel (status only) from creation, matched by phone. Sender and recipient may be the same person.
 - **Notifications**: push to the recipient on arrival only. No sender notifications.
 - **`identity_verified`**: gates nothing. It is shown to pros so they know whether to tick the box at pickup.
-- **Pro permissions**: a pro sees and scans shipments whose origin or destination is their assigned location. Only the origin-location pro may cancel.
+- **Pro permissions**: a pro sees and scans shipments whose origin or destination is one of their assigned locations. Only a pro assigned to the origin location may cancel.
 - **Agency search**: matches city and agency names, case- and accent-insensitive.
 - **One agency per parcel (delegated decision)**: origin and destination locations always belong to the same agency, because routes belong to one agency. Sender flow: destination city → origin city (only origins that reach that destination) → agency with a matching route → origin location → destination location → a dated departure from that agency's list. The shipment is bound to the chosen departure at creation. Agency changes mid-journey are out of scope.
 - **Phone format (delegated decision)**: numbers are normalised to E.164 on input and on matching; default country is France (+33) when no country code is typed. The default is a single config value.

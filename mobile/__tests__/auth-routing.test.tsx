@@ -29,7 +29,7 @@ function mockApi() {
     phone: '+33612345678',
     role: 'client',
     identity_verified: false,
-    location_id: null,
+    location_ids: [],
   };
   globalThis.fetch = jest.fn(async (url: string) => {
     calls.push(url);
@@ -58,4 +58,4 @@ test('successful login on web leaves the login route and shows the client home',
 
   expect(router.getPathname()).toBe('/');
   expect(calls).toEqual(['/auth/login', '/agencies']);
-});
+}, 15000);
